@@ -1,0 +1,53 @@
+name: Radicale isolated smoke test
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/khulasync-development]
+    paths:
+      - 'radicale/**'
+      - '.github/workflows/radicale-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Radicale only
+        run: docker build --pull -t radicale-smoke ./radicale
+      - name: Test startup, authentication and persistence
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker network create radicale-smoke
+          docker volume create radicale-smoke-data
+          docker volume create radicale-smoke-auth
+          start() {
+            docker run -d --name radicale-smoke --network radicale-smoke -p 127.0.0.1:5232:5232 -v radicale-smoke-data:/var/lib/radicale/collections -v radicale-smoke-auth:/var/lib/radicale/auth radicale-smoke
+            for i in $(seq 1 30); do
+              if curl -s -o /dev/null http://127.0.0.1:5232/; then return 0; fi
+              sleep 1
+            done
+            return 1
+          }
+          start
+          test "$(docker exec radicale-smoke id -u)" = 1000
+          password="$(docker exec radicale-smoke cat /var/lib/radicale/auth/password)"
+          echo "::add-mask::$password"
+          test -n "$password"
+          url=http://127.0.0.1:5232/khulasync/
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X PROPFIND -H 'Depth: 0' "$url")" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' -u "khulasync:$password" -X PROPFIND -H 'Depth: 0' "$url")" = 207
+          test "$(curl -s -o /dev/null -w '%{http_code}' -u "khulasync:$password" -X MKCOL "$url/smoke/")" = 201
+          docker rm -f radicale-smoke
+          start
+          test "$(docker exec radicale-smoke cat /var/lib/radicale/auth/password)" = "$password"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -u "khulasync:$password" -X PROPFIND -H 'Depth: 0' "$url/smoke/")" = 207
+      - name: Diagnostics and cleanup
+        if: always()
+        run: |
+          docker logs radicale-smoke || true
+          docker rm -f radicale-smoke || true
+          docker volume rm radicale-smoke-data radicale-smoke-auth || true
+          docker network rm radicale-smoke || true
