@@ -76,16 +76,44 @@ follows `BRAND_NAME` until changed in those settings.
 
 ## Radicale
 
-The Compose file includes a private Radicale service for local CalDAV
-connections. From KhulaSync, use:
+The source-build Compose file builds a small Radicale image from
+`radicale/Dockerfile`. Its non-secret `radicale/config` is copied into the
+image with ownership for the upstream non-root Radicale user (UID/GID 1000).
+Do not bind-mount the host configuration over it: doing so replaces the
+image's ownership/permissions with those of the host file.
+
+**Before first deployment**, create a hashed htpasswd file at
+`radicale/users` on the deployment host (or in the Dokploy checkout).
+The repository ignores this file and it must not be committed or baked into
+the image. On a Linux host with `htpasswd` installed, run:
+
+```bash
+htpasswd -B -c radicale/users your-username
+chmod 0644 radicale/users
+```
+
+Use a unique strong password. The file must be *readable by the non-root
+Radicale process*; UID 1000 inside the container needs access through the bind
+mount. For a stricter permission mode, chown the host file to UID 1000 and use
+`chmod 0600 radicale/users` (verify UID mapping if running rootless Docker).
+Never run Radicale as root to work around a file permissions error.
+
+A fresh deployment intentionally fails when `radicale/users` is missing,
+instead of silently creating an unusable directory. If an earlier deployment
+created `radicale/users` as a directory, remove that directory only after
+confirming it contains no user data, then create the htpasswd file.
+
+The service has no published host port. From KhulaSync on the same internal
+Compose network, use:
 
 ```text
 http://radicale:5232/
 ```
 
-This is an internal Compose service address. Do not attach a public domain or
-reverse-proxy route to Radicale. Keep its service on the same private Compose
-network as KhulaSync.
+Do not attach a public domain or reverse-proxy route to Radicale. Back up
+both the persistent Radicale collection volume and the separately managed
+htpasswd file. Changing authentication from `plain` to `autodetect` requires
+recreating any existing plaintext-password entries as hashed entries.
 
 ## Client deployments
 
