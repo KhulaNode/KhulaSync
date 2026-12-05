@@ -8,6 +8,7 @@ defmodule TymeslotWeb.Shared.Auth.LayoutComponents do
 
   alias Tymeslot.Infrastructure.Config
   alias TymeslotWeb.Components.Auth.AuthVideoConfig
+  alias TymeslotWeb.Components.CoreComponents.Brand
   import TymeslotWeb.Components.BackgroundMotionToggle, only: [background_motion_toggle: 1]
 
   @spec auth_logo_header(map()) :: Phoenix.LiveView.Rendered.t()
@@ -19,6 +20,7 @@ defmodule TymeslotWeb.Shared.Auth.LayoutComponents do
       <div class="mb-4 transform hover:scale-105 transition-all duration-300">
         <TymeslotWeb.Components.CoreComponents.Brand.logo mode={:full} img_class="h-10" />
       </div>
+      <p class="-mt-2 mb-2 text-xs font-medium text-tymeslot-500">{Brand.tagline()}</p>
       <div class="text-center">
         <h1 class="text-2xl font-black text-tymeslot-900 tracking-tight">
           {@title}
@@ -62,7 +64,10 @@ defmodule TymeslotWeb.Shared.Auth.LayoutComponents do
       |> assign_new(:video, fn -> true end)
 
     ~H"""
-    <main class="min-h-screen relative overflow-hidden flex items-center justify-center p-4 pb-20 sm:p-6 sm:pt-24">
+    <main
+      style={Brand.auth_style()}
+      class="min-h-screen relative overflow-hidden flex items-center justify-center p-4 pb-20 sm:p-6 sm:pt-24"
+    >
       <%!-- Video Background --%>
       <div :if={!@video} class="video-background-container fallback">
         <div class="absolute inset-0 bg-linear-to-br from-turquoise-600 to-blue-600 opacity-20"></div>

@@ -9,6 +9,7 @@ defmodule TymeslotWeb.AdminLive.Formatters do
   use Gettext, backend: TymeslotWeb.Gettext
 
   alias Tymeslot.Locales
+  alias TymeslotWeb.Components.CoreComponents.Brand
 
   @doc "Human-readable label for an `AppSettings` key."
   @spec humanise(atom()) :: String.t()
@@ -220,7 +221,8 @@ defmodule TymeslotWeb.AdminLive.Formatters do
   def describe(:email_brand_name) do
     dgettext(
       "dashboard_admin",
-      "Name shown in the inbox preview line, the logo's alt text, and the email title. Does not change the sender name - set EMAIL_FROM_NAME for that. Leave blank to use \"Tymeslot\"."
+      "Name shown in the inbox preview line, the logo's alt text, and the email title. Does not change the sender name - set EMAIL_FROM_NAME for that. Leave blank to use \"%{brand}\".",
+      brand: Brand.product_name()
     )
   end
 
@@ -398,8 +400,9 @@ defmodule TymeslotWeb.AdminLive.Formatters do
   def pinned_reason(env_var) do
     dgettext(
       "dashboard_admin",
-      "Set by the %{variable} environment variable. To change it here, remove the variable and restart Tymeslot.",
-      variable: env_var
+      "Set by the %{variable} environment variable. To change it here, remove the variable and restart %{brand}.",
+      variable: env_var,
+      brand: Brand.product_name()
     )
   end
 

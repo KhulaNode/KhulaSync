@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<html lang={assigns[:locale] || "en"}>
+<html
+  lang={assigns[:locale] || "en"}
+  style={TymeslotWeb.Components.CoreComponents.Brand.auth_style()}
+>
   <head>
     <meta charset="utf-8" />
     <%!-- Dashboard pages pad their own safe areas, so only they run under the
@@ -25,10 +28,46 @@
     <%= if assigns[:meta_description] do %>
       <meta name="description" content={@meta_description} />
     <% end %>
-    <.live_title suffix=" · Tymeslot">
+    <.live_title suffix={" · " <> TymeslotWeb.Components.CoreComponents.Brand.product_name()}>
       {assigns[:page_title] || dgettext("common", "Schedule a Meeting")}
     </.live_title>
-    <link rel="icon" type="image/svg+xml" href={~p"/images/brand/favicon.svg"} />
+    <meta name="theme-color" content={TymeslotWeb.Components.CoreComponents.Brand.accent()} />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:site_name"
+      content={TymeslotWeb.Components.CoreComponents.Brand.product_name()}
+    />
+    <meta
+      property="og:title"
+      content={assigns[:page_title] || TymeslotWeb.Components.CoreComponents.Brand.product_name()}
+    />
+    <meta
+      property="og:description"
+      content={
+        assigns[:meta_description] || TymeslotWeb.Components.CoreComponents.Brand.tagline()
+      }
+    />
+    <meta property="og:url" content={TymeslotWeb.Layouts.current_url(assigns)} />
+    <meta property="og:image" content={TymeslotWeb.Layouts.brand_og_image_url()} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content={assigns[:page_title] || TymeslotWeb.Components.CoreComponents.Brand.product_name()}
+    />
+    <meta
+      name="twitter:description"
+      content={
+        assigns[:meta_description] || TymeslotWeb.Components.CoreComponents.Brand.tagline()
+      }
+    />
+    <meta name="twitter:image" content={TymeslotWeb.Layouts.brand_og_image_url()} />
+    <link rel="manifest" href={~p"/site.webmanifest"} />
+    <link rel="apple-touch-icon" href={TymeslotWeb.Components.CoreComponents.Brand.icon_path()} />
+    <link
+      rel="icon"
+      type="image/png"
+      href={TymeslotWeb.Components.CoreComponents.Brand.icon_path()}
+    />
     <%!-- Default app styles --%>
     <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
     <%!-- A page with the onboarding stage fits it before the first paint:

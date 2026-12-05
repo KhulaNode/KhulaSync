@@ -297,7 +297,20 @@ defmodule Tymeslot.Profiles do
   end
 
   defp legal_link(profile, field, config_key),
-    do: (profile && Map.get(profile, field)) || Application.get_env(:tymeslot, config_key)
+    do:
+      (profile && Map.get(profile, field)) ||
+        Application.get_env(:tymeslot, config_key) ||
+        brand_legal_link(field)
+
+  defp brand_legal_link(:legal_notice_url),
+    do:
+      Application.get_env(:tymeslot, :brand_terms_url) ||
+        Application.get_env(:tymeslot, :legal_terms_url)
+
+  defp brand_legal_link(:privacy_policy_url),
+    do:
+      Application.get_env(:tymeslot, :brand_privacy_url) ||
+        Application.get_env(:tymeslot, :legal_privacy_url)
 
   @doc """
   Updates the full name for a profile.

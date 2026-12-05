@@ -12,6 +12,7 @@ defmodule TymeslotWeb.AdminLive.Components.Layout do
 
   alias TymeslotWeb.AdminLive.Components.SupportBox
   alias TymeslotWeb.AdminLive.Tabs
+  alias TymeslotWeb.Components.CoreComponents.Brand
   alias TymeslotWeb.Components.UserDropdownComponent
 
   attr :live_action, :atom, required: true
@@ -28,14 +29,17 @@ defmodule TymeslotWeb.AdminLive.Components.Layout do
       <nav class="brand-nav mb-6 relative">
         <div class="container mx-auto px-4">
           <div class="flex items-center justify-between h-16">
-            <.action_link
-              navigate={~p"/dashboard"}
-              variant={:secondary}
-              size={:sm}
-              icon="hero-arrow-left"
-            >
-              {dgettext("dashboard_admin", "Back to Dashboard")}
-            </.action_link>
+            <div class="flex items-center gap-4">
+              <Brand.logo mode={:full} img_class="h-9" />
+              <.action_link
+                navigate={~p"/dashboard"}
+                variant={:secondary}
+                size={:sm}
+                icon="hero-arrow-left"
+              >
+                {dgettext("dashboard_admin", "Back to Dashboard")}
+              </.action_link>
+            </div>
 
             <div class="relative">
               <.live_component
@@ -58,7 +62,9 @@ defmodule TymeslotWeb.AdminLive.Components.Layout do
               title={dgettext("dashboard_admin", "Admin")}
             />
             <p class="mt-2 text-base text-tymeslot-600 font-medium">
-              {dgettext("dashboard_admin", "Manage this self-hosted Tymeslot install.")}
+              {dgettext("dashboard_admin", "Manage this self-hosted %{brand} install.",
+                brand: Brand.product_name()
+              )}
             </p>
             <p id="admin-version" class="mt-1 mb-8 text-token-sm text-tymeslot-500 font-medium">
               {dgettext("dashboard_admin", "Version %{version}", version: tymeslot_version())}

@@ -36,7 +36,7 @@ services:
     # PORT is the listen port; it is published on the host and inside the
     # container so changing it in .env works end-to-end.
     ports:
-      - "${PORT:-4000}:${PORT:-4000}"
+      - "${PORT:-4000}"
     # Forward every variable from .env into the container. start-docker.sh fills
     # in sensible defaults for anything left unset, so the only thing pinned here
     # is the deployment type.
@@ -48,6 +48,17 @@ services:
       - tymeslot_data:/app/data
       - tymeslot_pg:/var/lib/postgresql/data
 
+  radicale:
+    image: ghcr.io/kozea/radicale:stable
+    container_name: khulasync-radicale
+    restart: unless-stopped
+    ports:
+      - "5232"
+    volumes:
+      - radicale_data:/var/lib/radicale/collections
+      - ./radicale/config:/etc/radicale/config:ro
+      - ./radicale/users:/etc/radicale/users:ro
+
 # Volume names are pinned with `name:` so they match the `docker run` quick-start
 # (which uses `tymeslot_data` and `tymeslot_pg`) instead of being prefixed with
 # the Compose project name. This keeps a single set of volumes whether you start
@@ -57,6 +68,8 @@ volumes:
     name: tymeslot_data
   tymeslot_pg:
     name: tymeslot_pg
+  radicale_data:
+    name: khulasync_radicale_data
 
 networks:
   default:

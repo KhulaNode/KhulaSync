@@ -39,6 +39,7 @@ defmodule TymeslotWeb.Themes.Shared.Components.ThemeShell do
 
   alias Tymeslot.Locales
   alias TymeslotWeb.Layouts
+  alias TymeslotWeb.Components.CoreComponents.Brand
   alias TymeslotWeb.Themes.Shared.Components.CalendarRefusedNotice
   alias TymeslotWeb.Themes.Shared.ThemeStyle
 
@@ -122,6 +123,24 @@ defmodule TymeslotWeb.Themes.Shared.Components.ThemeShell do
   def extensions(assigns) do
     ~H"""
     {Layouts.render_theme_extensions(assigns)}
+    """
+  end
+
+  @doc "A subtle instance-brand signature shown on the booking confirmation."
+  attr :show, :boolean, default: false
+
+  @spec brand_signature(map()) :: Phoenix.LiveView.Rendered.t()
+  def brand_signature(assigns) do
+    ~H"""
+    <div
+      :if={@show}
+      class="mt-8 flex items-center justify-center gap-2 opacity-75"
+      data-testid="instance-brand-signature"
+      style="color: var(--theme-text, currentColor)"
+    >
+      <img src={Brand.icon_path()} alt="" aria-hidden="true" class="h-5 w-5 object-contain" />
+      <span class="text-token-xs font-semibold">{Brand.product_name()}</span>
+    </div>
     """
   end
 

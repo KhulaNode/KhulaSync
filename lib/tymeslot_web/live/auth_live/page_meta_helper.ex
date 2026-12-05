@@ -11,6 +11,7 @@ defmodule TymeslotWeb.AuthLive.PageMetaHelper do
   use Gettext, backend: TymeslotWeb.Gettext
 
   import Phoenix.Component, only: [assign: 3]
+  alias TymeslotWeb.Components.CoreComponents.Brand
 
   @doc """
   Assigns page_title and meta_description to the socket based on current_state.
@@ -34,7 +35,8 @@ defmodule TymeslotWeb.AuthLive.PageMetaHelper do
       {dgettext("auth", "Log In"),
        dgettext(
          "auth",
-         "Sign in to your Tymeslot account to manage scheduling links, availability, and bookings."
+         "Sign in to your %{brand} account to manage scheduling links, availability, and bookings.",
+         brand: Brand.product_name()
        )}
 
   defp page_meta_for_state(:signup),
@@ -42,7 +44,8 @@ defmodule TymeslotWeb.AuthLive.PageMetaHelper do
       {dgettext("auth", "Create an Account"),
        dgettext(
          "auth",
-         "Create a Tymeslot account and start sharing your availability in minutes. No credit card required."
+         "Create a %{brand} account and start sharing your availability in minutes. No credit card required.",
+         brand: Brand.product_name()
        )}
 
   defp page_meta_for_state(:reset_password),
@@ -50,13 +53,16 @@ defmodule TymeslotWeb.AuthLive.PageMetaHelper do
       {dgettext("auth", "Reset Password"),
        dgettext(
          "auth",
-         "Enter your email to receive a password reset link for your Tymeslot account."
+         "Enter your email to receive a password reset link for your %{brand} account.",
+         brand: Brand.product_name()
        )}
 
   defp page_meta_for_state(:reset_password_form),
     do:
       {dgettext("auth", "Choose a New Password"),
-       dgettext("auth", "Choose a strong new password for your Tymeslot account.")}
+       dgettext("auth", "Choose a strong new password for your %{brand} account.",
+         brand: Brand.product_name()
+       )}
 
   defp page_meta_for_state(_state), do: nil
 end

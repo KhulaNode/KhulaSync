@@ -63,6 +63,7 @@ defmodule TymeslotWeb.Themes.Paper.Scheduling.Wrapper do
             refused_calendars={@refused_calendars}
           />
           {render_slot(@inner_block)}
+          <ThemeShell.brand_signature show={@current_state == :confirmation} />
         </div>
         <ThemeShell.extensions
           :if={@show_extensions}

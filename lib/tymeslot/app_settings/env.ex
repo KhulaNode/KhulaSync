@@ -55,8 +55,8 @@ defmodule Tymeslot.AppSettings.Env do
   # Email branding. A nil accent and logo mean "use what ships"; the brand
   # name has a real default because it is substituted into user-facing copy
   # and every caller would otherwise repeat the same fallback string.
-  def default_for(:email_brand_accent), do: nil
-  def default_for(:email_brand_name), do: "Tymeslot"
+  def default_for(:email_brand_accent), do: Application.get_env(:tymeslot, :brand_accent, "#14ABBC")
+  def default_for(:email_brand_name), do: Application.get_env(:tymeslot, :brand_name, "KhulaSync")
   def default_for(:email_logo_path), do: nil
 
   # Per-surface locale fallbacks. Nil means "no override": `Tymeslot.Locales`

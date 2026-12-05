@@ -16,6 +16,7 @@ defmodule TymeslotWeb.BookingVerificationLive.View do
   use Gettext, backend: TymeslotWeb.Gettext
 
   alias TymeslotWeb.Components.CoreComponents.Containers
+  alias TymeslotWeb.Components.CoreComponents.Brand
   alias TymeslotWeb.Themes.Shared.LocalizationHelpers
 
   attr :state, :atom, required: true
@@ -33,6 +34,9 @@ defmodule TymeslotWeb.BookingVerificationLive.View do
     ~H"""
     <div lang={@locale} class="min-h-screen bg-tymeslot-50 px-4 py-12">
       <div class="mx-auto w-full max-w-2xl">
+        <div class="mb-6 flex justify-center">
+          <Brand.logo mode={:full} img_class="h-8" />
+        </div>
         <.glass_morphism_card>
           <div class="p-6 sm:p-8">
             <.held_booking :if={@state in [:awaiting, :failed]} meeting={@meeting} seat={@seat} />

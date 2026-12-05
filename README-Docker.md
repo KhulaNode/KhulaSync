@@ -1,8 +1,17 @@
-# Tymeslot - Docker Deployment Guide
+# KhulaSync Docker and self-hosting notes
 
-**Enterprise-grade meeting scheduling platform built with Elixir/Phoenix LiveView**
+**Self-hosted scheduling built with Elixir and Phoenix LiveView**
 
-> For a comprehensive overview of Tymeslot's features and capabilities, see the [Core README](README.md).
+> This fork builds KhulaSync from source. For the maintained fork overview and
+> Dokploy setup, start with [README.md](README.md) and
+> [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md). The prebuilt `luka1thb/tymeslot`
+> image and upstream release instructions below refer to the original Tymeslot
+> distribution; they do not deploy this fork.
+
+This document retains upstream Docker operations material that may help with
+common topics such as PostgreSQL, SMTP, encryption and backups. Commands that
+pull upstream images, use upstream repository URLs or reference Tymeslot's
+hosted documentation apply to the original project, not this KhulaSync fork.
 
 ## Overview
 

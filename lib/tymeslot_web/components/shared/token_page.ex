@@ -18,6 +18,7 @@ defmodule TymeslotWeb.Components.Shared.TokenPage do
   use Gettext, backend: TymeslotWeb.Gettext
 
   alias TymeslotWeb.Themes.Shared.Components.LegalLinks
+  alias TymeslotWeb.Components.CoreComponents.Brand
 
   @doc """
   The centred-card page chrome every token page sits inside.
@@ -33,6 +34,9 @@ defmodule TymeslotWeb.Components.Shared.TokenPage do
     ~H"""
     <main class="token-page flex min-h-screen flex-col items-center justify-center gap-4 bg-linear-to-br from-turquoise-50 via-white to-cyan-50 p-4">
       <div class="w-full max-w-md rounded-token-2xl bg-white p-8 text-center shadow-glass-lg">
+        <div class="mb-6 flex justify-center">
+          <Brand.logo mode={:full} img_class="h-8" />
+        </div>
         {render_slot(@inner_block)}
       </div>
       <LegalLinks.footer links={@legal_links} />

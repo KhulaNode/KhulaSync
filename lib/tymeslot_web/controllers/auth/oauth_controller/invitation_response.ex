@@ -17,6 +17,7 @@ defmodule TymeslotWeb.OAuthController.InvitationResponse do
 
   alias Tymeslot.Auth.OAuth.Providers
   alias Tymeslot.Infrastructure.Config
+  alias TymeslotWeb.Components.CoreComponents.Brand
   alias TymeslotWeb.InvitationHTML
 
   @doc "Answers the outcome of an invitation accepted through a provider sign-in."
@@ -25,7 +26,8 @@ defmodule TymeslotWeb.OAuthController.InvitationResponse do
     authed_conn
     |> put_flash(
       :success,
-      dgettext("auth_oauth", "Welcome to Tymeslot! You'll sign in with %{provider}.",
+      dgettext("auth_oauth", "Welcome to %{brand}! You'll sign in with %{provider}.",
+        brand: Brand.product_name(),
         provider: Providers.name(provider)
       )
     )
@@ -71,8 +73,9 @@ defmodule TymeslotWeb.OAuthController.InvitationResponse do
     do:
       dgettext(
         "auth_oauth",
-        "This %{provider} account already signs in to another Tymeslot account. Use a different one, or choose another way to sign in.",
-        provider: Providers.name(provider)
+        "This %{provider} account already signs in to another %{brand} account. Use a different one, or choose another way to sign in.",
+        provider: Providers.name(provider),
+        brand: Brand.product_name()
       )
 
   defp invitation_failure_message(:provider_disabled, provider),

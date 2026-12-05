@@ -58,6 +58,17 @@ config :tymeslot,
   enterprise_url: nil,
   privacy_policy_url: nil,
   terms_and_conditions_url: nil,
+  # Shared instance identity. Per-client deployments override these values via
+  # environment variables in runtime.exs.
+  brand_name: "KhulaSync",
+  brand_tagline: "Scheduling that works for you",
+  brand_logo_path: "/images/brand/logo-with-text.png",
+  brand_icon_path: "/images/brand/icon.png",
+  brand_og_image_path: "/images/brand/og-image.png",
+  brand_accent: "#14ABBC",
+  brand_support_url: nil,
+  brand_terms_url: nil,
+  brand_privacy_url: nil,
   # Base URL for documentation articles. Self-hosted instances link to the public SaaS docs.
   docs_article_base_url: "https://tymeslot.app/docs",
 

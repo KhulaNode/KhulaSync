@@ -20,6 +20,7 @@ defmodule TymeslotWeb.Layouts do
   alias Tymeslot.Themes.Catalog
   alias TymeslotWeb.Analytics.Providers, as: AnalyticsProviders
   alias TymeslotWeb.AuthLive
+  alias TymeslotWeb.Components.CoreComponents.Brand
   alias TymeslotWeb.Endpoint
   alias TymeslotWeb.MeetingRequestLive
   alias TymeslotWeb.Themes.Core.Dispatcher
@@ -65,14 +66,28 @@ defmodule TymeslotWeb.Layouts do
   """
   @spec booking_og_image(map()) :: String.t()
   def booking_og_image(assigns) do
-    Endpoint.url() <> booking_og_image_path(assigns[:organizer_profile])
+    case assigns[:organizer_profile] do
+      %ProfileSchema{} = profile ->
+        case Profiles.uploaded_avatar_path(profile) do
+          nil -> brand_og_image_url()
+          path -> absolute_asset_url(path)
+        end
+
+      _no_organizer ->
+        brand_og_image_url()
+    end
   end
 
-  defp booking_og_image_path(%ProfileSchema{} = profile) do
-    Profiles.uploaded_avatar_path(profile) || ~p"/images/brand/default-avatar.png"
-  end
+  @doc "The configured instance image as an absolute URL for social metadata."
+  @spec brand_og_image_url() :: String.t()
+  def brand_og_image_url, do: absolute_asset_url(Brand.og_image_path())
 
-  defp booking_og_image_path(_profile), do: ~p"/images/brand/og-image.png"
+  defp absolute_asset_url(path) do
+    case URI.parse(path) do
+      %URI{scheme: scheme} when scheme in ["http", "https"] -> path
+      _relative -> Endpoint.url() <> "/" <> String.trim_leading(path, "/")
+    end
+  end
 
   @doc """
   Returns the Twitter card type for a scheduling page.

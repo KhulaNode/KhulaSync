@@ -320,8 +320,8 @@ defmodule Tymeslot.Emails.Shared.MjmlEmail do
           css-class="email-ink-muted"
         >
           #{dgettext("emails", "Sent with care by")}
-          <a href="#{Urls.get_app_url()}" class="wordmark email-ink-link" style="color: #{Styles.ink()}; text-decoration: none; font-weight: 800;">Tymeslot</a>
-          · #{dgettext("emails", "scheduling that respects your time")}
+          <a href="#{Urls.get_app_url()}" class="wordmark email-ink-link" style="color: #{Styles.ink()}; text-decoration: none; font-weight: 800;">#{Sanitise.sanitize_for_email(Branding.brand_name())}</a>
+          · #{Sanitise.sanitize_for_email(Branding.tagline())}
         </mj-text>
       </mj-column>
     </mj-section>

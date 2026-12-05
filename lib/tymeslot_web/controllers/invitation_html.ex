@@ -9,6 +9,7 @@ defmodule TymeslotWeb.InvitationHTML do
   use Gettext, backend: TymeslotWeb.Gettext
 
   import TymeslotWeb.Shared.SocialAuthButtons
+  alias TymeslotWeb.Components.CoreComponents.Brand
 
   @doc """
   Why an invitation link can no longer be accepted, for the flash shown on
@@ -52,15 +53,26 @@ defmodule TymeslotWeb.InvitationHTML do
   @spec show(map()) :: Phoenix.LiveView.Rendered.t()
   def show(assigns) do
     ~H"""
-    <main class="flex min-h-screen items-center justify-center bg-linear-to-br from-turquoise-50 via-white to-cyan-50 p-4">
+    <main
+      style={Brand.auth_style()}
+      class="flex min-h-screen items-center justify-center bg-linear-to-br from-turquoise-50 via-white to-cyan-50 p-4"
+    >
       <div class="w-full max-w-md rounded-token-2xl bg-white p-8 shadow-glass-lg">
         <div class="text-center">
+          <div class="mb-5 flex justify-center">
+            <Brand.logo mode={:full} img_class="h-10" />
+          </div>
+          <p class="mb-5 text-xs font-medium text-tymeslot-500">{Brand.tagline()}</p>
           <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-token-full bg-turquoise-100 text-turquoise-600">
             <.icon name="hero-envelope-open" class="h-9 w-9" />
           </div>
 
           <h1 class="mt-6 text-token-2xl font-bold text-tymeslot-800">
-            {dgettext("auth_invitation", "Accept your invitation")}
+            {dgettext(
+              "auth_invitation",
+              "Accept your invitation to %{brand}",
+              brand: Brand.product_name()
+            )}
           </h1>
           <p class="mt-2 text-token-base text-tymeslot-600">
             {dgettext(

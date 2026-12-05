@@ -1,24 +1,12 @@
 defmodule TymeslotWeb.AdminLive.Components.SupportBox do
   @moduledoc """
-  The "Support Tymeslot" card at the foot of every admin tab, asking the admin
-  of a self-hosted install for three things: a GitHub star, a sponsorship, and
-  bug reports.
-
-  The report ask depends on admin alerts. An install with alerts off never
-  hears about its own failures, so until they are set up the card asks for
-  that first and links to the email tab; once they are, it asks for the
-  alerts to be shared as GitHub issues.
-
-  Every link is a plain outbound link with nothing recorded about the click:
-  a self-hosted install sends nothing home.
+  Per-instance support details and admin alert status shown below admin tabs.
   """
 
   use TymeslotWeb, :html
   use Gettext, backend: TymeslotWeb.Gettext
 
-  @repo_url "https://github.com/Tymeslot/tymeslot"
-  @sponsor_url "https://github.com/sponsors/Tymeslot"
-  @new_issue_url "https://github.com/Tymeslot/tymeslot/issues/new"
+  alias TymeslotWeb.Components.CoreComponents.Brand
 
   attr :alerts_ready, :boolean,
     required: true,
@@ -26,12 +14,7 @@ defmodule TymeslotWeb.AdminLive.Components.SupportBox do
 
   @spec support_box(map()) :: Phoenix.LiveView.Rendered.t()
   def support_box(assigns) do
-    assigns =
-      assign(assigns,
-        repo_url: @repo_url,
-        sponsor_url: @sponsor_url,
-        new_issue_url: @new_issue_url
-      )
+    assigns = assign(assigns, :support_url, Brand.support_url())
 
     ~H"""
     <.card
@@ -39,51 +22,25 @@ defmodule TymeslotWeb.AdminLive.Components.SupportBox do
       tag="aside"
       class="mt-12"
       icon="hero-heart"
-      title={dgettext("dashboard_admin", "Support Tymeslot")}
-      description={
-        dgettext(
-          "dashboard_admin",
-          "Tymeslot is free to self-host. If it is useful to you, here are three ways to help it grow."
-        )
-      }
+      title={dgettext("dashboard_admin", "Support %{brand}", brand: Brand.product_name())}
+      description={dgettext("dashboard_admin", "Help and system alerts for this installation.")}
     >
       <ul class="grid gap-6 sm:grid-cols-3">
         <.ask
-          id="support-star"
-          icon="hero-star"
-          title={dgettext("dashboard_admin", "Star us on GitHub")}
-          body={dgettext("dashboard_admin", "Stars help other self-hosters find the project.")}
+          :if={@support_url}
+          id="support-contact"
+          icon="hero-lifebuoy"
+          title={dgettext("dashboard_admin", "Contact %{brand} support", brand: Brand.product_name())}
+          body={Brand.tagline()}
         >
           <.action_link
-            href={@repo_url}
+            href={@support_url}
             target="_blank"
             rel="noopener noreferrer"
             variant={:secondary}
             size={:sm}
           >
-            {dgettext("dashboard_admin", "Star on GitHub")}
-          </.action_link>
-        </.ask>
-
-        <.ask
-          id="support-sponsor"
-          icon="hero-gift"
-          title={dgettext("dashboard_admin", "Sponsor development")}
-          body={
-            dgettext(
-              "dashboard_admin",
-              "Sponsorship pays for the time that goes into new features and fixes."
-            )
-          }
-        >
-          <.action_link
-            href={@sponsor_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            variant={:secondary}
-            size={:sm}
-          >
-            {dgettext("dashboard_admin", "Become a sponsor")}
+            {dgettext("dashboard_admin", "Get support")}
           </.action_link>
         </.ask>
 
@@ -95,7 +52,7 @@ defmodule TymeslotWeb.AdminLive.Components.SupportBox do
           body={
             dgettext(
               "dashboard_admin",
-              "Alerts email you when something breaks on this install. Share what they catch on GitHub, so it gets fixed for everyone."
+              "Receive an email when a critical issue occurs on this installation."
             )
           }
         >
@@ -106,24 +63,18 @@ defmodule TymeslotWeb.AdminLive.Components.SupportBox do
 
         <.ask
           :if={@alerts_ready}
-          id="support-report"
-          icon="hero-bug-ant"
-          title={dgettext("dashboard_admin", "Report what you find")}
+          id="support-alerts-active"
+          icon="hero-check-circle"
+          title={dgettext("dashboard_admin", "Admin alerts are active")}
           body={
             dgettext(
               "dashboard_admin",
-              "When an admin alert arrives, share it as a GitHub issue (redacting anything sensitive), so it gets fixed for everyone."
+              "Critical issues are sent to the configured alert recipient."
             )
           }
         >
-          <.action_link
-            href={@new_issue_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            variant={:secondary}
-            size={:sm}
-          >
-            {dgettext("dashboard_admin", "Open an issue")}
+          <.action_link navigate={~p"/admin/email"} variant={:secondary} size={:sm}>
+            {dgettext("dashboard_admin", "Manage alerts")}
           </.action_link>
         </.ask>
       </ul>

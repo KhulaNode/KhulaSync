@@ -1,15 +1,15 @@
 /**
- * Tymeslot Booking Widget
+ * Booking widget
  * 
- * Provides multiple embedding modes for Tymeslot booking pages:
+ * Provides multiple embedding modes for branded booking pages:
  * - Inline: Embeds directly into a div
  * - Popup: Opens in a modal overlay
  * - Floating: Fixed button that opens popup
  * 
  * Usage:
- * 1. Inline: <div id="tymeslot-booking" data-username="sarah"></div>
- * 2. Popup: <button onclick="TymeslotBooking.open('sarah')">Book</button>
- * 3. Floating: TymeslotBooking.initFloating('sarah')
+ * 1. Inline: <div data-booking-embed data-username="sarah"></div>
+ * 2. Popup: <button onclick="BookingEmbed.open('sarah')">Book</button>
+ * 3. Floating: BookingEmbed.initFloating('sarah')
  *
  * A booking page of an organiser is addressed as `<username>/<page>`, e.g.
  * data-username="sarah/coaching".
@@ -141,8 +141,8 @@
    * Global Error Handling
    */
   const failSafe = (msg) => {
-    console.error('Tymeslot Error:', msg);
-    const containers = document.querySelectorAll('#tymeslot-booking, [data-tymeslot-inline]');
+    console.error('Booking embed error:', msg);
+    const containers = document.querySelectorAll('[data-booking-embed], #tymeslot-booking, [data-tymeslot-inline]');
     containers.forEach(c => {
       if (typeof TymeslotBooking !== 'undefined' && TymeslotBooking.showError) {
         TymeslotBooking.showError(c);
@@ -418,7 +418,8 @@
     `;
     
     const spinner = document.createElement('div');
-    spinner.style.cssText = 'width: 40px; height: 40px; border: 3px solid #f3f3f3; border-top: 3px solid #14B8A6; border-radius: 50%; animation: tymeslot-spin 1s linear infinite;';
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--color-turquoise-600').trim() || '#14ABBC';
+    spinner.style.cssText = `width: 40px; height: 40px; border: 3px solid #f3f3f3; border-top: 3px solid ${accent}; border-radius: 50%; animation: tymeslot-spin 1s linear infinite;`;
     
     const loadingText = document.createElement('span');
     loadingText.style.cssText = 'margin-top: 12px; font-size: 14px;';
@@ -692,7 +693,7 @@
    * Initialize inline embeds on page load
    */
   function initInlineEmbeds() {
-    const containers = document.querySelectorAll('#tymeslot-booking, [data-tymeslot-inline]');
+    const containers = document.querySelectorAll('[data-booking-embed], #tymeslot-booking, [data-tymeslot-inline]');
     
     containers.forEach(container => {
       const username = container.getAttribute('data-username') || 
@@ -764,7 +765,7 @@
 
   function validateUsername(methodName, username) {
     if (!username) {
-      console.error('Tymeslot: No username provided to ' + methodName + '()');
+      console.error('Booking embed: No username provided to ' + methodName + '()');
       return false;
     }
     return true;
@@ -773,7 +774,7 @@
   /**
    * Public API
    */
-  window.TymeslotBooking = {
+  window.BookingEmbed = {
     /**
      * Display error in a container
      */
@@ -815,7 +816,7 @@
       // div get matching popup sizing without repeating the value in JS.
       if (!options.maxWidth) {
         const inlineDiv = document.querySelector(
-          '#tymeslot-booking[data-max-width], [data-tymeslot-inline][data-max-width]'
+          '[data-booking-embed][data-max-width], #tymeslot-booking[data-max-width], [data-tymeslot-inline][data-max-width]'
         );
         if (inlineDiv) {
           options = Object.assign({}, options, {
@@ -964,7 +965,7 @@
 
       const container = document.querySelector(selector);
       if (!container) {
-        console.error('Tymeslot: Container not found:', selector);
+        console.error('Booking embed: Container not found:', selector);
         return;
       }
 
@@ -992,6 +993,8 @@
       ensureScrollable(container, wrapper);
     }
   };
+  // Preserve the old global for existing customer sites.
+  window.TymeslotBooking = window.BookingEmbed;
 
   /**
    * Initialize when DOM is ready

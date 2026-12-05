@@ -14,6 +14,7 @@ defmodule TymeslotWeb.Components.SiteComponents do
   # Import JS helpers for LiveView interactions
   alias Phoenix.LiveView.JS
   alias Tymeslot.Infrastructure.Config
+  alias TymeslotWeb.Components.CoreComponents.Brand
   use TymeslotWeb.Components.CoreComponents, only: [logo: 1, icon: 1]
 
   @doc """
@@ -381,6 +382,15 @@ defmodule TymeslotWeb.Components.SiteComponents do
 
   @spec site_footer(map()) :: Phoenix.LiveView.Rendered.t()
   def site_footer(assigns) do
+    legal_links =
+      [
+        %{url: Brand.terms_url(), label: dgettext("common", "Terms")},
+        %{url: Brand.privacy_url(), label: dgettext("common", "Privacy")}
+      ]
+      |> Enum.reject(&is_nil(&1.url))
+
+    assigns = assign(assigns, :brand_legal_links, legal_links)
+
     ~H"""
     <footer class="mt-auto bg-linear-to-r from-tymeslot-900 to-tymeslot-800">
       <div class="container mx-auto px-6 py-16 max-w-7xl">
@@ -391,32 +401,37 @@ defmodule TymeslotWeb.Components.SiteComponents do
               <.logo mode={:full} img_class="h-10" />
             </.link>
             <p class="text-tymeslot-400 text-token-sm leading-relaxed mb-6 max-w-xs">
-              {dgettext("common", "Beautiful, on-brand meeting scheduling. No ads, no tracking.")}
+              {Brand.tagline()}
             </p>
             <a
-              href="https://github.com/tymeslot/tymeslot"
+              :if={Brand.support_url()}
+              href={Brand.support_url()}
               target="_blank"
               rel="noopener noreferrer"
-              data-analytics-event="github_cta_clicked"
-              data-analytics-props={Jason.encode!(%{source_page: "footer"})}
               class="inline-flex items-center gap-2 px-4 py-2 bg-linear-to-r from-turquoise-500 to-turquoise-600 text-white font-semibold rounded-token-lg hover:from-turquoise-600 hover:to-turquoise-700 hover:scale-105 transition-all duration-200 shadow-lg hover:shadow-turquoise-500/25 text-token-sm"
             >
-              <.icon name="brand-github" class="w-4 h-4" />
-              {dgettext("common", "View on GitHub")}
+              <.icon name="hero-lifebuoy" class="w-4 h-4" />
+              {dgettext("common", "Contact support")}
             </a>
           </div>
 
           <%!-- Link columns — caller-supplied so the (marketing) labels stay out of Core --%>
           <div class="flex-1 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-6 gap-y-8">
             <.footer_column :for={col <- @link_columns} heading={col.heading} links={col.links} />
+            <.footer_column
+              :if={@brand_legal_links != []}
+              heading={dgettext("common", "Legal")}
+              links={@brand_legal_links}
+            />
           </div>
         </div>
 
         <%!-- Bottom bar --%>
         <div class="border-t border-tymeslot-700 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3">
           <p class="text-tymeslot-500 text-token-xs">
-            {dgettext("common", "© %{year} Tymeslot. All rights reserved.",
-              year: DateTime.utc_now().year
+            {dgettext("common", "© %{year} %{brand}. All rights reserved.",
+              year: DateTime.utc_now().year,
+              brand: Brand.product_name()
             )} · v{to_string(Application.spec(:tymeslot, :vsn))}
           </p>
         </div>

@@ -17,6 +17,7 @@ defmodule TymeslotWeb.Registration.SignupComponent do
   use TymeslotWeb.Components.CoreComponents
 
   alias Tymeslot.Infrastructure.Security.RecaptchaHelpers
+  alias TymeslotWeb.Components.CoreComponents.Brand
   alias TymeslotWeb.Live.Shared.FormValidationHelpers
 
   @doc """
@@ -31,7 +32,7 @@ defmodule TymeslotWeb.Registration.SignupComponent do
 
     ~H"""
     <.auth_card_layout
-      title={dgettext("auth", "Join Tymeslot")}
+      title={dgettext("auth", "Join %{brand}", brand: Brand.product_name())}
       subtitle={
         dgettext("auth", "Start scheduling your meetings with ease. Zero friction, total control.")
       }

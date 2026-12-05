@@ -11,6 +11,8 @@ defmodule TymeslotWeb.EmailLinkConfirmHTML do
 
   use TymeslotWeb, :html
 
+  alias TymeslotWeb.Components.CoreComponents.Brand
+
   attr :action, :string, required: true, doc: "The URL the confirmation is POSTed to"
   attr :icon, :string, required: true
   attr :title, :string, required: true
@@ -20,8 +22,15 @@ defmodule TymeslotWeb.EmailLinkConfirmHTML do
   @spec confirm(map()) :: Phoenix.LiveView.Rendered.t()
   def confirm(assigns) do
     ~H"""
-    <main class="flex min-h-screen items-center justify-center bg-linear-to-br from-turquoise-50 via-white to-cyan-50 p-4">
+    <main
+      style={Brand.auth_style()}
+      class="flex min-h-screen items-center justify-center bg-linear-to-br from-turquoise-50 via-white to-cyan-50 p-4"
+    >
       <div class="w-full max-w-md rounded-token-2xl bg-white p-8 text-center shadow-glass-lg">
+        <div class="mb-5 flex justify-center">
+          <Brand.logo mode={:full} img_class="h-10" />
+        </div>
+        <p class="mb-5 text-xs font-medium text-tymeslot-500">{Brand.tagline()}</p>
         <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-token-full bg-turquoise-100 text-turquoise-600">
           <.icon name={@icon} class="h-9 w-9" />
         </div>

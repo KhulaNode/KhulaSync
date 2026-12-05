@@ -26,6 +26,7 @@ defmodule TymeslotWeb.AdminLive.Components.Settings do
   use Gettext, backend: TymeslotWeb.Gettext
 
   alias Tymeslot.AppSettings
+  alias TymeslotWeb.Components.CoreComponents.Brand
   alias TymeslotWeb.AdminLive.Components.EmailBranding
   alias TymeslotWeb.AdminLive.Components.LocaleSetting
   alias TymeslotWeb.AdminLive.Components.SettingRow
@@ -60,7 +61,8 @@ defmodule TymeslotWeb.AdminLive.Components.Settings do
       <.info_box variant={:info}>
         {dgettext(
           "dashboard_admin",
-          "Changes here take effect immediately. A setting fixed by an environment variable, such as REGISTRATION_ENABLED, is greyed out and changes only when you edit that variable and restart Tymeslot."
+          "Changes here take effect immediately. A setting fixed by an environment variable, such as REGISTRATION_ENABLED, is greyed out and changes only when you edit that variable and restart %{brand}.",
+          brand: Brand.product_name()
         )}
       </.info_box>
 

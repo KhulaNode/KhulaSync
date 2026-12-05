@@ -79,6 +79,27 @@ if System.get_env("E2E") == "true" do
   config :tymeslot, TymeslotWeb.Endpoint, server: true
 end
 
+# Per-instance brand overrides. Values are deliberately instance-level so the
+# same source can serve KhulaSync defaults or a client-branded deployment.
+brand_overrides = [
+  {:brand_name, "BRAND_NAME", :string},
+  {:brand_tagline, "BRAND_TAGLINE", :string},
+  {:brand_logo_path, "BRAND_LOGO_PATH", :string},
+  {:brand_icon_path, "BRAND_ICON_PATH", :string},
+  {:brand_og_image_path, "BRAND_OG_IMAGE_PATH", :string},
+  {:brand_accent, "BRAND_ACCENT", :string},
+  {:brand_support_url, "BRAND_SUPPORT_URL", :string},
+  {:brand_terms_url, "BRAND_TERMS_URL", :string},
+  {:brand_privacy_url, "BRAND_PRIVACY_URL", :string}
+]
+
+Enum.each(brand_overrides, fn {key, variable, _type} ->
+  case System.get_env(variable) do
+    value when is_binary(value) and value != "" -> config :tymeslot, [{key, String.trim(value)}]
+    _ -> :ok
+  end
+end)
+
 # Default legal links for booking pages, for single-organiser instances. An
 # organiser's own links override them, per link. Unset or blank leaves the
 # config.exs default (nil). Anything else must be an http(s) URL with a host, or

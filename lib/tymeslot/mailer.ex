@@ -19,6 +19,8 @@ defmodule Tymeslot.Mailer do
   import Swoosh.Email, only: [put_private: 3, put_provider_option: 3]
 
   alias Tymeslot.Mailer.Providers
+  alias Tymeslot.Emails.Branding
+  alias Tymeslot.Emails.Shared.Sanitise
 
   @tracking_key :tymeslot_tracking
 
@@ -47,9 +49,31 @@ defmodule Tymeslot.Mailer do
 
   def deliver(%Swoosh.Email{} = email, config) do
     email
+    |> apply_instance_branding()
     |> apply_tracking(config)
     |> super(config)
   end
+
+  # Keep all transactional copy, including subjects and text-only alternatives,
+  # aligned with the instance brand even where a template's source wording is
+  # still inherited from the upstream product.
+  defp apply_instance_branding(%Swoosh.Email{} = email) do
+    brand = Branding.brand_name()
+    html_brand = Sanitise.sanitize_for_email(brand)
+    subject_brand = String.replace(brand, ~r/[\r\n]/, " ")
+
+    %{
+      email
+      | subject: replace_brand(email.subject, subject_brand),
+        html_body: replace_brand(email.html_body, html_brand),
+        text_body: replace_brand(email.text_body, brand)
+    }
+  end
+
+  defp replace_brand(value, brand) when is_binary(value),
+    do: String.replace(value, "Tymeslot", brand)
+
+  defp replace_brand(value, _brand), do: value
 
   @spec apply_tracking(Swoosh.Email.t(), Keyword.t()) :: Swoosh.Email.t()
   defp apply_tracking(%Swoosh.Email{} = email, config) do

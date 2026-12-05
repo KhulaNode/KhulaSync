@@ -39,6 +39,7 @@ defmodule TymeslotWeb.OnboardingLive.OnboardingLayout do
   use TymeslotWeb.Components.CoreComponents, only: [action_button: 1, icon: 1]
 
   alias Phoenix.LiveView.JS
+  alias TymeslotWeb.Components.CoreComponents.Brand
   alias TymeslotWeb.OnboardingLive.PreviewParts
   alias TymeslotWeb.OnboardingLive.StageFrame
   alias TymeslotWeb.OnboardingLive.StepConfig
@@ -104,6 +105,7 @@ defmodule TymeslotWeb.OnboardingLive.OnboardingLayout do
         aria-labelledby={"onboarding-step-heading-#{@current_step}"}
       >
         <div class="onboarding-panel-inner">
+          <Brand.logo mode={:full} img_class="h-10 mb-5" />
           <nav aria-label={dgettext("onboarding_wizard", "Setup progress")}>
             <ol class="onboarding-progress">
               <li

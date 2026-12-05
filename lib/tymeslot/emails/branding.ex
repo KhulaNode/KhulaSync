@@ -47,7 +47,7 @@ defmodule Tymeslot.Emails.Branding do
   # (see `BrandPalette.@band_min_contrast`).
   @button_min_contrast 4.5
 
-  # The hand-tuned turquoise family that applies when no accent is configured,
+  # Palette drawn from KhulaNode's supplied brand board.
   # or when a configured seed fails to derive. Which colour ships by default is
   # a branding fact, so it lives here beside the other defaults rather than in
   # the styles tree that derives against it.
@@ -57,16 +57,20 @@ defmodule Tymeslot.Emails.Branding do
   # self-hosted instance's custom brand band is never held to a stricter bar
   # than Tymeslot's own default one. `deep` is "#0d786c", at 5.03:1 against
   # band text; it colours the default stage band and button.
-  @stock_family %{accent: "#14b8a6", deep: "#0d786c", ink: "#0f5954", tint: "#e1f7f3"}
+  @stock_family %{accent: "#14ABBC", deep: "#2A54A7", ink: "#17385F", tint: "#EAF7FC"}
 
   @doc """
   The brand name substituted into email copy: the logo's alt text, the inbox
   preview line, the document title, and the organiser strip's fallback title.
 
-  Never returns nil — an instance that has not set one gets "Tymeslot".
+  Never returns nil — an instance that has not set one gets "KhulaSync".
   """
   @spec brand_name() :: String.t()
   def brand_name, do: AppSettings.get(:email_brand_name)
+
+  @doc "The configured brand tagline used in email footers."
+  @spec tagline() :: String.t()
+  def tagline, do: Application.get_env(:tymeslot, :brand_tagline, "Scheduling that works for you")
 
   @doc """
   The configured brand accent as a normalised hex string, or `nil` when the

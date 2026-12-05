@@ -20,6 +20,7 @@ defmodule TymeslotWeb.InvitationController do
   alias Tymeslot.Auth.OAuth.Providers
   alias Tymeslot.Infrastructure.Config
   alias TymeslotWeb.AuthControllerHelpers
+  alias TymeslotWeb.Components.CoreComponents.Brand
   alias TymeslotWeb.Helpers.ClientIP
   alias TymeslotWeb.InvitationHTML
   alias TymeslotWeb.OAuthFlow
@@ -127,7 +128,9 @@ defmodule TymeslotWeb.InvitationController do
         conn
         |> put_flash(
           :success,
-          dgettext("auth_invitation", "Welcome to Tymeslot! Your password is set.")
+          dgettext("auth_invitation", "Welcome to %{brand}! Your password is set.",
+            brand: Brand.product_name()
+          )
         )
         |> redirect(to: Config.success_redirect_path())
 

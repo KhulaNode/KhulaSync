@@ -19,6 +19,7 @@ defmodule TymeslotWeb.OnboardingLive.NavigationHandlers do
   alias Tymeslot.Utils.QrCode
   alias Tymeslot.Utils.UrlBuilder
   alias TymeslotWeb.Analytics
+  alias TymeslotWeb.Components.CoreComponents.Brand
   alias TymeslotWeb.Hooks.ModalHook
   alias TymeslotWeb.Live.Scheduling.PreviewMode
   alias TymeslotWeb.OnboardingLive.BasicSettingsShared
@@ -481,7 +482,8 @@ defmodule TymeslotWeb.OnboardingLive.NavigationHandlers do
                     :info,
                     dgettext(
                       "onboarding_wizard",
-                      "Welcome to Tymeslot! Your account is now set up."
+                      "Welcome to %{brand}! Your account is now set up.",
+                      brand: Brand.product_name()
                     )
                   )
                   |> LiveView.redirect(to: redirect_to)

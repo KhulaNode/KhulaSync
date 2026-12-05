@@ -14,6 +14,7 @@ defmodule TymeslotWeb.OAuthController do
   alias Tymeslot.Infrastructure.Logging.LogFormat
   alias Tymeslot.Security.RedirectPath
   alias TymeslotWeb.AuthControllerHelpers
+  alias TymeslotWeb.Components.CoreComponents.Brand
   alias TymeslotWeb.EmailLinkConfirmHTML
   alias TymeslotWeb.Helpers.ClientIP
   alias TymeslotWeb.OAuthController.InvitationResponse
@@ -548,7 +549,8 @@ defmodule TymeslotWeb.OAuthController do
       :info,
       dgettext(
         "auth_invitation",
-        "You have been invited to Tymeslot with this email address. Open the invitation link we emailed you to choose how you will sign in. If the link has expired, ask your administrator to send a new one."
+        "You have been invited to %{brand} with this email address. Open the invitation link we emailed you to choose how you will sign in. If the link has expired, ask your administrator to send a new one.",
+        brand: Brand.product_name()
       )
     )
     |> redirect(to: paths[:login_path])

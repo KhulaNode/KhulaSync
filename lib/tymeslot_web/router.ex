@@ -121,6 +121,8 @@ defmodule TymeslotWeb.Router do
   scope "/", TymeslotWeb do
     pipe_through :browser
 
+    get "/site.webmanifest", BrandManifestController, :manifest
+    get "/favicon.ico", BrandManifestController, :favicon
     get "/", RootRedirectController, :index
   end
 
