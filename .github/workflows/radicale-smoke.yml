@@ -39,7 +39,9 @@ jobs:
           url=http://127.0.0.1:5232/khulasync/
           test "$(curl -s -o /dev/null -w '%{http_code}' -X PROPFIND -H 'Depth: 0' "$url")" = 401
           test "$(curl -s -o /dev/null -w '%{http_code}' -u "khulasync:$password" -X PROPFIND -H 'Depth: 0' "$url")" = 207
-          test "$(curl -s -o /dev/null -w '%{http_code}' -u "khulasync:$password" -X MKCOL "$url/smoke/")" = 201
+          status="$(curl -s -o /dev/null -w '%{http_code}' -u "khulasync:$password" -X MKCALENDAR "$url/smoke/")"
+          echo "MKCALENDAR returned $status (expected 201)"
+          test "$status" = 201
           docker rm -f radicale-smoke
           start
           test "$(docker exec radicale-smoke cat /var/lib/radicale/auth/password)" = "$password"
