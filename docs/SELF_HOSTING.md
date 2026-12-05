@@ -76,44 +76,29 @@ follows `BRAND_NAME` until changed in those settings.
 
 ## Radicale
 
-The source-build Compose file builds a small Radicale image from
-`radicale/Dockerfile`. Its non-secret `radicale/config` is copied into the
-image with ownership for the upstream non-root Radicale user (UID/GID 1000).
-Do not bind-mount the host configuration over it: doing so replaces the
-image's ownership/permissions with those of the host file.
+The source-build Compose file builds Radicale with its configuration and
+startup script included. No host configuration or users file is required.
+On first startup UID/GID 1000 generates a random password and bcrypt
+authentication file in the persistent radicale_auth volume. Subsequent
+starts reuse them. The existing calendar volume is retained.
 
-**Before first deployment**, create a hashed htpasswd file at
-`radicale/users` on the deployment host (or in the Dokploy checkout).
-The repository ignores this file and it must not be committed or baked into
-the image. On a Linux host with `htpasswd` installed, run:
+Use the Dokploy Radicale container terminal to retrieve the password:
 
-```bash
-htpasswd -B -c radicale/users your-username
-chmod 0644 radicale/users
+```sh
+cat /var/lib/radicale/auth/password
 ```
 
-Use a unique strong password. The file must be *readable by the non-root
-Radicale process*; UID 1000 inside the container needs access through the bind
-mount. For a stricter permission mode, chown the host file to UID 1000 and use
-`chmod 0600 radicale/users` (verify UID mapping if running rootless Docker).
-Never run Radicale as root to work around a file permissions error.
+Configure the CalDAV integration in KhulaSync manually:
 
-A fresh deployment intentionally fails when `radicale/users` is missing,
-instead of silently creating an unusable directory. If an earlier deployment
-created `radicale/users` as a directory, remove that directory only after
-confirming it contains no user data, then create the htpasswd file.
+- URL: http://radicale:5232/
+- Username: khulasync
+- Password: the generated password above
 
-The service has no published host port. From KhulaSync on the same internal
-Compose network, use:
-
-```text
-http://radicale:5232/
-```
-
-Do not attach a public domain or reverse-proxy route to Radicale. Back up
-both the persistent Radicale collection volume and the separately managed
-htpasswd file. Changing authentication from `plain` to `autodetect` requires
-recreating any existing plaintext-password entries as hashed entries.
+Do not publish Radicale's port or attach a public domain. Keep the password
+private and back up both Radicale volumes securely. Existing collection
+volumes must already be writable by UID 1000; an incorrectly owned existing
+volume cannot be repaired by a non-root startup. Existing manually configured
+credentials are not migrated automatically.
 
 ## Client deployments
 
