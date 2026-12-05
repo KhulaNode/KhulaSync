@@ -49,15 +49,25 @@ services:
       - tymeslot_pg:/var/lib/postgresql/data
 
   radicale:
-    image: ghcr.io/kozea/radicale:stable
+    build:
+      context: ./radicale
+      dockerfile: Dockerfile
+    image: khulasync-radicale:local
     container_name: khulasync-radicale
     restart: unless-stopped
-    ports:
+    # No host port: KhulaSync reaches Radicale on the private Compose network.
+    expose:
       - "5232"
     volumes:
       - radicale_data:/var/lib/radicale/collections
-      - ./radicale/config:/etc/radicale/config:ro
-      - ./radicale/users:/etc/radicale/users:ro
+      # Create this hashed htpasswd file before deployment; never commit it.
+      # Long syntax prevents a missing file from being created as a directory.
+      - type: bind
+        source: ./radicale/users
+        target: /etc/radicale/users
+        read_only: true
+        bind:
+          create_host_path: false
 
 # Volume names are pinned with `name:` so they match the `docker run` quick-start
 # (which uses `tymeslot_data` and `tymeslot_pg`) instead of being prefixed with
