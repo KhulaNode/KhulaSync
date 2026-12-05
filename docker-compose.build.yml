@@ -60,14 +60,7 @@ services:
       - "5232"
     volumes:
       - radicale_data:/var/lib/radicale/collections
-      # Create this hashed htpasswd file before deployment; never commit it.
-      # Long syntax prevents a missing file from being created as a directory.
-      - type: bind
-        source: ./radicale/users
-        target: /etc/radicale/users
-        read_only: true
-        bind:
-          create_host_path: false
+      - radicale_auth:/var/lib/radicale/auth
 
 # Volume names are pinned with `name:` so they match the `docker run` quick-start
 # (which uses `tymeslot_data` and `tymeslot_pg`) instead of being prefixed with
@@ -80,6 +73,7 @@ volumes:
     name: tymeslot_pg
   radicale_data:
     name: khulasync_radicale_data
+  radicale_auth:
 
 networks:
   default:
