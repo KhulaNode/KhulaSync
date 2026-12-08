@@ -40,7 +40,7 @@ defmodule TymeslotWeb.Session.LoginComponent do
       <.auth_card_layout title={dgettext("auth", "Welcome Back!")}>
         <:heading>
           <h2 class="text-xl font-bold text-tymeslot-900 mb-6 tracking-tight text-center">
-            {dgettext("auth", "Log in to %{brand}", brand: Brand.product_name())}
+            {dgettext("auth", "Log in to %{brand} Booking Platform", brand: Brand.product_name())}
           </h2>
         </:heading>
 
@@ -137,7 +137,7 @@ defmodule TymeslotWeb.Session.LoginComponent do
       <.auth_card_layout title={dgettext("auth", "Welcome Back!")}>
         <:heading>
           <h2 class="text-xl font-bold text-tymeslot-900 mb-6 tracking-tight text-center">
-            {dgettext("auth", "Log in to %{brand}", brand: Brand.product_name())}
+            {dgettext("auth", "Log in to %{brand} Booking Platform", brand: Brand.product_name())}
           </h2>
         </:heading>
 

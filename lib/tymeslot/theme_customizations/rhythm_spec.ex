@@ -14,7 +14,7 @@ defmodule Tymeslot.ThemeCustomizations.RhythmSpec do
   # only when listed here. The schemes are in the order the onboarding wizard
   # and the dashboard show them; the background lists are sorted, the order
   # their pickers have always shown.
-  @schemes ~w(default turquoise purple sunset ocean forest rose monochrome)
+  @schemes ~w(don default turquoise purple sunset ocean forest rose monochrome)
   @gradients ~w(gradient_1 gradient_2 gradient_3 gradient_4 gradient_5 gradient_6 gradient_7 gradient_8)
   @images ~w(preset:artistic-studio preset:elegant-still-life preset:ocean-sunset preset:rustic-farmhouse preset:space-satellite)
   @videos ~w(preset:blue-wave preset:dancing-girl preset:leaves preset:light-green preset:rhythm-default preset:space)
@@ -36,8 +36,8 @@ defmodule Tymeslot.ThemeCustomizations.RhythmSpec do
   @impl Spec
   def defaults,
     do: %{
-      color_scheme: "default",
-      background_type: "video",
-      background_value: "preset:rhythm-default"
+      color_scheme: "don",
+      background_type: "color",
+      background_value: "#101010"
     }
 end

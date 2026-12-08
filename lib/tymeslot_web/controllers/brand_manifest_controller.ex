@@ -7,7 +7,9 @@ defmodule TymeslotWeb.BrandManifestController do
 
   @doc "Returns the web app manifest using the active instance brand settings."
   def manifest(conn, _params) do
-    json(conn, %{
+    conn
+    |> put_resp_header("cache-control", "public, max-age=300")
+    |> json(%{
       name: Brand.product_name(),
       short_name: String.slice(Brand.product_name(), 0, 12),
       description: Brand.tagline(),
@@ -19,13 +21,11 @@ defmodule TymeslotWeb.BrandManifestController do
       icons: [
         %{
           src: Brand.icon_path(),
-          sizes: "512x512",
           type: icon_mime_type(Brand.icon_path()),
           purpose: "any"
         }
       ]
     })
-    |> put_resp_header("cache-control", "public, max-age=300")
   end
 
   @doc "Redirects the conventional favicon URL to this instance's configured icon."

@@ -18,7 +18,7 @@ defmodule TymeslotWeb.Shared.Auth.LayoutComponents do
     ~H"""
     <div class="flex flex-col items-center mb-8">
       <div class="mb-4 transform hover:scale-105 transition-all duration-300">
-        <TymeslotWeb.Components.CoreComponents.Brand.logo mode={:full} img_class="h-10" />
+        <TymeslotWeb.Components.CoreComponents.Brand.logo mode={:full} img_class="h-28 sm:h-32 rounded-xl" />
       </div>
       <p class="-mt-2 mb-2 text-xs font-medium text-tymeslot-500">{Brand.tagline()}</p>
       <div class="text-center">
@@ -61,7 +61,7 @@ defmodule TymeslotWeb.Shared.Auth.LayoutComponents do
     assigns =
       assigns
       |> assign_new(:subtitle, fn -> nil end)
-      |> assign_new(:video, fn -> true end)
+      |> assign_new(:video, fn -> false end)
 
     ~H"""
     <main
@@ -118,16 +118,6 @@ defmodule TymeslotWeb.Shared.Auth.LayoutComponents do
             {render_slot(@form)}
 
             <%= if assigns[:social] do %>
-              <div class="relative py-2">
-                <div class="absolute inset-0 flex items-center" aria-hidden="true">
-                  <div class="w-full border-t border-tymeslot-100"></div>
-                </div>
-                <div class="relative flex justify-center text-token-2xs font-black uppercase tracking-[0.2em]">
-                  <span class="bg-white px-4 text-tymeslot-500">
-                    {dgettext("auth", "Or continue with")}
-                  </span>
-                </div>
-              </div>
               {render_slot(@social)}
             <% end %>
           </div>

@@ -1,0 +1,7 @@
+/* Preserve the supplied company artwork inside the existing avatar slots. */
+.overview-avatar, .avatar-image, .avatar-image-small, .paper-avatar {
+  object-fit: contain !important;
+  border-radius: 0.75rem !important;
+  background: #FFFFFF;
+  padding: 0.25rem;
+}

@@ -30,6 +30,44 @@ defmodule Tymeslot.ThemeCustomizations.Presets.ColourSchemes do
         }
 
   @color_schemes %{
+    "don" => %{
+      name: "Don Black & Gold",
+      mode: :dark,
+      colors: %{
+        primary: "#F5D77C",
+        primary_hover: "#D5A329",
+        secondary: "#D5A329",
+        accent: "#F5D77C",
+        background: "#101010",
+        surface: "#1C1A16",
+        text: "#FFFFFF",
+        text_secondary: "#D8D3C8"
+      }
+    },
+    "don_light" => %{
+      name: "Don Gold & Ivory",
+      mode: :light,
+      colors: %{
+        primary: "#896009",
+        primary_hover: "#705009",
+        secondary: "#896009",
+        accent: "#D5A329",
+        background: "#F8F7F4",
+        surface: "#FFFFFF",
+        text: "#101010",
+        text_secondary: "#59544A"
+      },
+      dark_colors: %{
+        primary: "#F5D77C",
+        primary_hover: "#D5A329",
+        secondary: "#D5A329",
+        accent: "#F5D77C",
+        background: "#101010",
+        surface: "#1C1A16",
+        text: "#FFFFFF",
+        text_secondary: "#D8D3C8"
+      }
+    },
     "default" => %{
       name: "Default Turquoise",
       mode: :dark,

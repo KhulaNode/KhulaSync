@@ -38,7 +38,7 @@ defmodule Tymeslot.Emails.Branding do
   @logo_dir "branding"
   @logo_extension ".png"
 
-  @stock_logo_path "priv/static/images/brand/logo-with-text.png"
+  @stock_logo_path "priv/static/images/don/logo.png"
 
   # WCAG 2.1 minimum for the button's white text: it renders at
   # `Styles.font_size(:md)` (16px) with `font-weight="700"`, which does not
@@ -47,30 +47,27 @@ defmodule Tymeslot.Emails.Branding do
   # (see `BrandPalette.@band_min_contrast`).
   @button_min_contrast 4.5
 
-  # Palette drawn from KhulaNode's supplied brand board.
-  # or when a configured seed fails to derive. Which colour ships by default is
-  # a branding fact, so it lives here beside the other defaults rather than in
-  # the styles tree that derives against it.
-  #
-  # `deep` clears the same 4.5:1 floor against band text that
-  # `BrandPalette.@band_min_contrast` clamps *derived* families to, so a
-  # self-hosted instance's custom brand band is never held to a stricter bar
-  # than Tymeslot's own default one. `deep` is "#0d786c", at 5.03:1 against
-  # band text; it colours the default stage band and button.
-  @stock_family %{accent: "#14ABBC", deep: "#2A54A7", ink: "#17385F", tint: "#EAF7FC"}
+  # Supplied Don palette. Metallic gold keeps white button text readable.
+  @stock_family %{accent: "#896009", deep: "#896009", ink: "#101010", tint: "#F8F7F4"}
 
   @doc """
   The brand name substituted into email copy: the logo's alt text, the inbox
   preview line, the document title, and the organiser strip's fallback title.
 
-  Never returns nil — an instance that has not set one gets "KhulaSync".
+  Never returns nil — an instance that has not set one gets "The Don Transportation Services".
   """
   @spec brand_name() :: String.t()
   def brand_name, do: AppSettings.get(:email_brand_name)
 
   @doc "The configured brand tagline used in email footers."
   @spec tagline() :: String.t()
-  def tagline, do: Application.get_env(:tymeslot, :brand_tagline, "Scheduling that works for you")
+  def tagline,
+    do:
+      Application.get_env(
+        :tymeslot,
+        :brand_tagline,
+        "Your delivery · Our priority · Your satisfaction"
+      )
 
   @doc """
   The configured brand accent as a normalised hex string, or `nil` when the

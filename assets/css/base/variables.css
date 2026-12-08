@@ -6,30 +6,30 @@
   /* Color Palette - Glass Morphism Theme */
   
   /* Primary Colors - Turquoise Theme Base */
-  --color-primary-50: #f0fdfa;
-  --color-primary-100: #ccfbf1;
-  --color-primary-200: #99f6e4;
-  --color-primary-300: #5eead4;
-  --color-primary-400: #2dd4bf;
-  --color-primary-500: #14b8a6;
-  --color-primary-600: #0d9488;
-  --color-primary-700: #0f766e;
-  --color-primary-800: #115e59;
-  --color-primary-900: #134e4a;
-  --color-primary-950: #042f2e;
+  --color-primary-50: #F8F7F4;
+  --color-primary-100: #FCF2D3;
+  --color-primary-200: #F5D77C;
+  --color-primary-300: #E8C35B;
+  --color-primary-400: #D5A329;
+  --color-primary-500: #A87916;
+  --color-primary-600: #896009;
+  --color-primary-700: #705009;
+  --color-primary-800: #59400A;
+  --color-primary-900: #3E2D09;
+  --color-primary-950: #101010;
 
   /* Cyan Scale for Branding */
-  --color-cyan-50: #ecfeff;
-  --color-cyan-100: #cffafe;
-  --color-cyan-200: #a5f3fc;
-  --color-cyan-300: #67e8f9;
-  --color-cyan-400: #22d3ee;
-  --color-cyan-500: #06b6d4;
-  --color-cyan-600: #0891b2;
-  --color-cyan-700: #0e7490;
-  --color-cyan-800: #155e75;
-  --color-cyan-900: #164e63;
-  --color-cyan-950: #083344;
+  --color-cyan-50: #F8F7F4;
+  --color-cyan-100: #FCF2D3;
+  --color-cyan-200: #F5D77C;
+  --color-cyan-300: #E8C35B;
+  --color-cyan-400: #D5A329;
+  --color-cyan-500: #A87916;
+  --color-cyan-600: #896009;
+  --color-cyan-700: #705009;
+  --color-cyan-800: #59400A;
+  --color-cyan-900: #3E2D09;
+  --color-cyan-950: #101010;
   
   /* Glass Theme Dark Colors */
   --color-glass-dark-light: rgba(20, 20, 40, 0.7);

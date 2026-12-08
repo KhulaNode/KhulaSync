@@ -6,32 +6,38 @@ defmodule TymeslotWeb.Components.CoreComponents.Brand do
   alias Tymeslot.Utils.Colour
 
   @spec product_name() :: String.t()
-  def product_name, do: Application.get_env(:tymeslot, :brand_name, "KhulaSync")
+  def product_name,
+    do: Application.get_env(:tymeslot, :brand_name, "The Don Transportation Services")
 
   @spec full_logo_path() :: String.t()
   def full_logo_path,
-    do: Application.get_env(:tymeslot, :brand_logo_path, "/images/brand/logo-with-text.png")
+    do: Application.get_env(:tymeslot, :brand_logo_path, "/images/don/logo.png")
 
   @spec icon_path() :: String.t()
-  def icon_path, do: Application.get_env(:tymeslot, :brand_icon_path, "/images/brand/icon.png")
+  def icon_path, do: Application.get_env(:tymeslot, :brand_icon_path, "/images/don/logo.png")
 
   @spec og_image_path() :: String.t()
   def og_image_path,
-    do: Application.get_env(:tymeslot, :brand_og_image_path, "/images/brand/og-image.png")
+    do: Application.get_env(:tymeslot, :brand_og_image_path, "/images/don/hero.png")
 
   @spec accent() :: String.t()
   def accent do
-    Application.get_env(:tymeslot, :brand_accent, "#14ABBC")
+    Application.get_env(:tymeslot, :brand_accent, "#896009")
     |> Colour.normalise_hex()
     |> case do
-      nil -> "#14ABBC"
+      nil -> "#896009"
       hex -> hex
     end
   end
 
   @spec tagline() :: String.t()
   def tagline,
-    do: Application.get_env(:tymeslot, :brand_tagline, "Scheduling that works for you")
+    do:
+      Application.get_env(
+        :tymeslot,
+        :brand_tagline,
+        "Your delivery · Our priority · Your satisfaction"
+      )
 
   @spec support_url() :: String.t() | nil
   def support_url, do: Application.get_env(:tymeslot, :brand_support_url)
@@ -69,9 +75,9 @@ defmodule TymeslotWeb.Components.CoreComponents.Brand do
     * `class` - Additional CSS classes for the container.
     * `img_class` - Additional CSS classes for the image element.
   """
-  attr :mode, :atom, default: :full, values: [:full, :icon]
-  attr :class, :string, default: nil
-  attr :img_class, :string, default: "h-10"
+  attr(:mode, :atom, default: :full, values: [:full, :icon])
+  attr(:class, :string, default: nil)
+  attr(:img_class, :string, default: "h-10")
 
   @spec logo(map()) :: Phoenix.LiveView.Rendered.t()
   def logo(assigns) do
@@ -83,7 +89,7 @@ defmodule TymeslotWeb.Components.CoreComponents.Brand do
           alt={product_name()}
           width="300"
           height="200"
-          class={[@img_class, "w-auto"]}
+          class={[@img_class, "w-auto object-contain don-brand-logo"]}
         />
       <% else %>
         <img
@@ -91,7 +97,7 @@ defmodule TymeslotWeb.Components.CoreComponents.Brand do
           alt={product_name()}
           width="200"
           height="200"
-          class={[@img_class, "w-auto"]}
+          class={[@img_class, "w-auto object-contain"]}
         />
       <% end %>
     </div>

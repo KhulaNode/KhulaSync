@@ -1,3 +1,53 @@
+# The Don Transportation Services booking instance
+
+This branch (`feat/don-transportation-branding`) derives from KhulaSync commit
+`36c4025ab`. It applies the supplied Don identity to the existing scheduling app.
+
+- Name: The Don Transportation Services
+- Tagline: Your delivery · Our priority · Your satisfaction
+- Palette: signature black `#101010`, prestige gold `#D5A329`, metallic gold
+  `#896009`, light gold `#F5D77C`, white and off-white `#F8F7F4`.
+- Metallic gold is used for buttons and links on white for readable contrast.
+- Contact: 061 795 3186 / info@thedontransportationservices.co.za
+- Original supplied artwork is in `don-transportation-services-branding/`;
+  runtime copies are in `priv/static/images/don/`.
+
+## Isolated local review
+
+```bash
+docker compose -f docker-compose.don-local.yml up -d --build
+```
+
+Requires the local, ignored `.env.don.local` file. App: http://localhost:4010.
+The preview uses separate database,
+upload and Radicale volumes, with no connection to the existing KhulaSync data.
+SMTP uses the FounderMail settings in `.env.don.local`. No Mailpit service is used.
+The first signup becomes the administrator. Use test addresses when reviewing.
+
+
+The local review fixture is available at http://localhost:4010/don-transportation.
+It offers a sample **Transport consultation**, not a transport order workflow.
+The review account credentials are stored locally in
+`/tmp/don-review-credentials.json` (excluded from this repository).
+
+Runtime brand variables listed below still override the branch defaults.
+Admin email-brand settings override email defaults; this matters if reusing an
+existing database. No legal policy URLs are assumed. Public booking-page
+palettes remain customisable; fresh pages default to the Don presets.
+
+## Local validation completed
+
+The Don Docker image built successfully. Browser checks covered signup, email
+verification, login, onboarding, calendar connection, booking, rescheduling and
+cancellation. Initial customer and organiser messages were captured in a temporary
+Mailpit inbox before switching to FounderMail. External delivery remains untested. The cancelled event was removed from the
+private Radicale calendar. Desktop and 390px mobile login/booking views were
+checked for overflow and logo cropping. Runtime checks verified the email logo,
+button contrast, static booking defaults and instance URLs. The manifest response
+and its cache header were checked. The full upstream test suite was not run.
+
+## KhulaSync foundation
+
 <p align="center">
   <img src="./priv/static/images/brand/logo-with-text.svg" alt="KhulaSync" height="100" />
 </p>
@@ -35,7 +85,7 @@ deployment configuration for independent, client-specific instances.
    SECRET_KEY_BASE=<generated-secret>
    POSTGRES_PASSWORD=<generated-password>
    EMAIL_ADAPTER=smtp
-   EMAIL_FROM_NAME=KhulaSync
+   EMAIL_FROM_NAME="The Don Transportation Services"
    EMAIL_FROM_ADDRESS=noreply@example.com
    SMTP_HOST=smtp.example.com
    SMTP_PORT=587
@@ -45,18 +95,17 @@ deployment configuration for independent, client-specific instances.
 
    Generate independent secrets with `openssl rand -base64 64` for
    `SECRET_KEY_BASE` and `openssl rand -base64 32` for `POSTGRES_PASSWORD`.
-4. Configure instance branding as needed. The defaults are KhulaSync; each deployment can override them independently:
+4. Configure instance branding as needed. This branch defaults to The Don Transportation Services; each deployment can override them independently:
 
    ```dotenv
-   BRAND_NAME=KhulaSync
-   BRAND_TAGLINE=Scheduling that works for you
-   BRAND_LOGO_PATH=/images/brand/logo-with-text.png
-   BRAND_ICON_PATH=/images/brand/icon.png
-   BRAND_OG_IMAGE_PATH=/images/brand/og-image.png
-   BRAND_ACCENT=#14ABBC
-   BRAND_SUPPORT_URL=https://example.com/support
-   BRAND_TERMS_URL=https://example.com/terms
-   BRAND_PRIVACY_URL=https://example.com/privacy
+   BRAND_NAME="The Don Transportation Services"
+   BRAND_TAGLINE="Your delivery · Our priority · Your satisfaction"
+   BRAND_LOGO_PATH=/images/don/logo.png
+   BRAND_ICON_PATH=/images/don/logo.png
+   BRAND_OG_IMAGE_PATH=/images/don/hero.png
+   BRAND_ACCENT="#896009"
+   BRAND_SUPPORT_URL=https://wa.me/27617953186
+   # Set BRAND_TERMS_URL and BRAND_PRIVACY_URL when policies are available.
    ```
 
 5. Deploy and check `/healthcheck`. The first registered account on a fresh database is the administrator.

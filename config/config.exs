@@ -60,13 +60,14 @@ config :tymeslot,
   terms_and_conditions_url: nil,
   # Shared instance identity. Per-client deployments override these values via
   # environment variables in runtime.exs.
-  brand_name: "KhulaSync",
-  brand_tagline: "Scheduling that works for you",
-  brand_logo_path: "/images/brand/logo-with-text.png",
-  brand_icon_path: "/images/brand/icon.png",
-  brand_og_image_path: "/images/brand/og-image.png",
-  brand_accent: "#14ABBC",
-  brand_support_url: nil,
+  onboarding_video_backgrounds: false,
+  brand_name: "The Don Transportation Services",
+  brand_tagline: "Your delivery · Our priority · Your satisfaction",
+  brand_logo_path: "/images/don/logo.png",
+  brand_icon_path: "/images/don/logo.png",
+  brand_og_image_path: "/images/don/hero.png",
+  brand_accent: "#896009",
+  brand_support_url: "https://wa.me/27617953186",
   brand_terms_url: nil,
   brand_privacy_url: nil,
   # Base URL for documentation articles. Self-hosted instances link to the public SaaS docs.
@@ -100,7 +101,7 @@ config :tymeslot,
   theme_extensions: [],
 
   # Additional CSS files for scheduling pages - empty by default (external layers can inject CSS)
-  scheduling_additional_css: [],
+  scheduling_additional_css: ["/css/don-brand.css"],
 
   # Analytics configuration - nil by default (no analytics)
   # Can be configured as a list of provider configs

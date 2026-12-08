@@ -317,12 +317,16 @@ defmodule Tymeslot.Onboarding do
   @spec ensure_preview_video_backgrounds(map(), [String.t()]) :: :ok
   def ensure_preview_video_backgrounds(%{id: profile_id}, theme_ids)
       when is_integer(profile_id) and is_list(theme_ids) do
-    theme_ids
-    |> Map.new(&{&1, ThemeCustomizations.video_preset_keys(&1)})
-    |> ThemeCustomizations.preview_videos()
-    |> Enum.each(fn {theme_id, preset} ->
-      put_video_background_unless_set(profile_id, theme_id, preset)
-    end)
+    if Application.get_env(:tymeslot, :onboarding_video_backgrounds, true) do
+      theme_ids
+      |> Map.new(&{&1, ThemeCustomizations.video_preset_keys(&1)})
+      |> ThemeCustomizations.preview_videos()
+      |> Enum.each(fn {theme_id, preset} ->
+        put_video_background_unless_set(profile_id, theme_id, preset)
+      end)
+    end
+
+    :ok
   end
 
   def ensure_preview_video_backgrounds(_profile, _theme_ids), do: :ok

@@ -261,8 +261,14 @@ if config_env() == :prod do
   # This ensures production URLs never include port suffix (https://example.com not https://example.com:443)
   url_port =
     case deployment_type do
-      "cloudron" -> 443
-      "docker" -> if url_scheme == "https", do: 443, else: 80
+      "cloudron" ->
+        443
+
+      "docker" ->
+        case System.get_env("URL_PORT") do
+          nil -> if url_scheme == "https", do: 443, else: 80
+          value -> String.to_integer(value)
+        end
     end
 
   # Listen IP configuration

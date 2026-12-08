@@ -21,7 +21,7 @@ defmodule Tymeslot.ThemeCustomizations.FolioSpec do
 
   # In the order the onboarding wizard shows them: the four light schemes,
   # then the two dark ones.
-  @schemes ~w(ivory sage harbour blush dusk ink)
+  @schemes ~w(don_light ivory sage harbour blush dusk ink)
   @fonts ~w(classic literary editorial quiet)
   @covers ~w(elegant-still-life artistic-studio ocean-sunset rustic-farmhouse botanical studio-light paper-texture)
 
@@ -37,7 +37,7 @@ defmodule Tymeslot.ThemeCustomizations.FolioSpec do
   @impl Spec
   def defaults,
     do: %{
-      color_scheme: "ivory",
+      color_scheme: "don_light",
       font: "classic",
       radius: "soft",
       cover_value: "elegant-still-life"

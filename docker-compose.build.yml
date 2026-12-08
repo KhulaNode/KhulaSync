@@ -1,80 +1,65 @@
-# Tymeslot Docker Compose Configuration — build from source
+# The Don Transportation Services — source build for Dokploy.
+# Select feat/don-transportation-branding and this Compose file in Dokploy.
+# Dokploy's Environment settings populate .env beside this file; env_file
+# forwards those values into the app. Never commit .env or its secrets.
 #
-# Same single-container setup as docker-compose.yml, but the image is built
-# from this checkout instead of pulled from Docker Hub. Use it when you have
-# modified the source, or when you would rather not run a prebuilt image.
+# In Dokploy Domains, route the booking hostname to service "tymeslot",
+# container port 4000 (or PORT from .env), with HTTPS enabled.
+# Set PHX_HOST to that hostname without https:// or a path.
+# Use URL_SCHEME=https; leave the local-preview URL_PORT=4010 out of production.
 #
-# This file only works from inside a clone, because the build context is the
-# repository itself:
-#   git clone https://github.com/Tymeslot/tymeslot.git
-#   cd tymeslot
-#
-# IMPORTANT: Create a .env file before starting:
-#   cp .env.example .env
-#
-# Then generate required secrets:
-#   openssl rand -base64 64 | tr -d '\n'  # SECRET_KEY_BASE
-#
-# Recommended (decouples data-at-rest encryption from SECRET_KEY_BASE):
-#   openssl rand -base64 48 | tr -d '\n'  # DATA_ENCRYPTION_KEY
-# Once set it must stay stable across restarts — losing it makes stored
-# credentials undecryptable. See README-Docker.md, "Data-at-rest encryption".
-#
-# Fill in the required values in .env, then run:
-#   docker compose -f docker-compose.build.yml up -d --build
+# Containers, networks and volumes are scoped by Dokploy's Compose project.
+# Keep the same project and volumes on redeployments to retain Don's data.
 
 services:
   tymeslot:
     build:
       context: .
       dockerfile: Dockerfile.docker
-    # A local-only tag: this image is built here, never pulled. The published
-    # image lives at luka1thb/tymeslot and is what docker-compose.yml uses.
-    image: tymeslot:local
-    container_name: tymeslot
+    image: don-transportation-booking:local
     restart: unless-stopped
-    # PORT is the listen port; it is published on the host and inside the
-    # container so changing it in .env works end-to-end.
-    ports:
-      - "${PORT:-4000}"
-    # Forward every variable from .env into the container. start-docker.sh fills
-    # in sensible defaults for anything left unset, so the only thing pinned here
-    # is the deployment type.
     env_file:
       - .env
     environment:
       DEPLOYMENT_TYPE: docker
+      # The bundled Radicale service is deliberately on the private network.
+      ALLOW_PRIVATE_IPS_FOR_CALENDAR: "${ALLOW_PRIVATE_IPS_FOR_CALENDAR:-true}"
+    # Dokploy's proxy reaches this container directly; no public host port.
+    expose:
+      - "${PORT:-4000}"
+    depends_on:
+      radicale:
+        condition: service_healthy
     volumes:
-      - tymeslot_data:/app/data
-      - tymeslot_pg:/var/lib/postgresql/data
+      - don_app_data:/app/data
+      - don_pg_data:/var/lib/postgresql/data
 
   radicale:
     build:
       context: ./radicale
       dockerfile: Dockerfile
-    image: khulasync-radicale:local
-    container_name: khulasync-radicale
+    image: don-transportation-radicale:local
     restart: unless-stopped
-    # No host port: KhulaSync reaches Radicale on the private Compose network.
+    # Internal service only: do not add a Dokploy domain for Radicale.
     expose:
       - "5232"
     volumes:
-      - radicale_data:/var/lib/radicale/collections
-      - radicale_auth:/var/lib/radicale/auth
+      - don_radicale_data:/var/lib/radicale/collections
+      - don_radicale_auth:/var/lib/radicale/auth
+    healthcheck:
+      test:
+        - CMD
+        - /app/bin/python
+        - -c
+        - "import socket; socket.create_connection(('127.0.0.1', 5232), 3).close()"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
-# Volume names are pinned with `name:` so they match the `docker run` quick-start
-# (which uses `tymeslot_data` and `tymeslot_pg`) instead of being prefixed with
-# the Compose project name. This keeps a single set of volumes whether you start
-# Tymeslot with `docker run` or `docker compose`.
+# No fixed global names: each Dokploy Compose project gets its own storage.
 volumes:
-  tymeslot_data:
-    name: tymeslot_data
-  tymeslot_pg:
-    name: tymeslot_pg
-  radicale_data:
-    name: khulasync_radicale_data
-  radicale_auth:
-
-networks:
-  default:
-    name: tymeslot_network
+  don_app_data:
+  don_pg_data:
+  don_radicale_data:
+  don_radicale_auth:

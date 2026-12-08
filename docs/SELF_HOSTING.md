@@ -1,4 +1,4 @@
-# KhulaSync self-hosting
+# Don Transportation Services self-hosting
 
 KhulaSync is built from this repository and is intended to run as a separately
 configured instance for each client. Each instance can have its own public
@@ -7,25 +7,25 @@ domain, product name, logo, colours, email sender and support/legal links.
 ## Dokploy
 
 Create a Dokploy Compose application from the desired KhulaSync repository and
-branch. Select `docker-compose.build.yml` as the Compose file and build from
-source. Route the web service to container port `4000` and attach the hostname
+branch (`feat/don-transportation-branding` for Don). Select `docker-compose.build.yml` as the Compose file and build from
+source. Route the `tymeslot` service to container port `4000` and attach the hostname
 for that instance with HTTPS enabled at the proxy.
 
 Provide these values to the `tymeslot` application container through the
 deployment's environment configuration. The current Compose file forwards a
-project-root `.env` through `env_file`; ensure Dokploy makes that file available
-to Compose or adapt `env_file` to the environment-file mechanism used by the
-Dokploy project. Keep secrets out of Git:
+project-root `.env` through `env_file`. Enter the values in Dokploy’s Environment
+editor and enable its `.env` file creation option if shown. Keep secrets out of Git:
 
 ```dotenv
 PHX_HOST=bookings.example.com
 URL_SCHEME=https
 SECRET_KEY_BASE=<unique-random-secret>
 POSTGRES_PASSWORD=<unique-random-password>
+DATA_ENCRYPTION_KEY=<unique-base64-key>
 EMAIL_ADAPTER=smtp
-EMAIL_FROM_NAME=KhulaSync
-EMAIL_FROM_ADDRESS=noreply@example.com
-SMTP_HOST=smtp.example.com
+EMAIL_FROM_NAME="The Don Transportation Services"
+EMAIL_FROM_ADDRESS=info@thedontransportationservices.co.za
+SMTP_HOST=smtp.foundermail.mx
 SMTP_PORT=587
 SMTP_USERNAME=<smtp-user>
 SMTP_PASSWORD=<smtp-password>
@@ -44,26 +44,30 @@ absolute links. Set it to the public host without a scheme or path. Use
 allow-list is derived from `PHX_HOST`; set `WS_ALLOWED_ORIGINS` only when the
 instance is intentionally served from additional origins.
 
-Keep the `tymeslot_data` and `tymeslot_pg` volumes attached to their services
+The Compose file publishes no host ports. Dokploy attaches its proxy network to
+the web service when you configure its domain. Containers, networks and volumes
+use the Compose project namespace; no global container or volume names are pinned.
+Keep the `don_app_data` and `don_pg_data` volumes attached to their services
 between redeployments. They hold uploads/application data and PostgreSQL data.
 Back them up before upgrades, and retain the same `SECRET_KEY_BASE` and
 `DATA_ENCRYPTION_KEY` values across restarts. See [README-Docker.md](../README-Docker.md)
 for additional database, encryption, SMTP and operations notes inherited from
-the upstream deployment guide.
+the upstream deployment guide. Do not carry the local preview’s `URL_PORT=4010`,
+`URL_SCHEME=http` or localhost-only `WS_ALLOWED_ORIGINS` into production. The
+production URL uses HTTPS and port 443 by default.
 
 ## Per-instance branding
 
-The application defaults to KhulaSync. Set any of these optional variables to
-brand an instance for a client; unset variables use the supplied KhulaSync
-assets and values.
+This branch defaults to The Don Transportation Services. The brand variables
+are optional overrides; leaving them unset uses the supplied Don assets and copy.
 
 ```dotenv
-BRAND_NAME=Client Product
-BRAND_TAGLINE=Scheduling that works for you
-BRAND_LOGO_PATH=/images/brand/logo-with-text.png
-BRAND_ICON_PATH=/images/brand/icon.png
-BRAND_OG_IMAGE_PATH=/images/brand/og-image.png
-BRAND_ACCENT=#14ABBC
+BRAND_NAME="The Don Transportation Services"
+BRAND_TAGLINE="Your delivery · Our priority · Your satisfaction"
+BRAND_LOGO_PATH=/images/don/logo.png
+BRAND_ICON_PATH=/images/don/logo.png
+BRAND_OG_IMAGE_PATH=/images/don/hero.png
+BRAND_ACCENT="#896009"
 BRAND_SUPPORT_URL=https://client.example.com/support
 BRAND_TERMS_URL=https://client.example.com/terms
 BRAND_PRIVACY_URL=https://client.example.com/privacy
@@ -79,8 +83,11 @@ follows `BRAND_NAME` until changed in those settings.
 The source-build Compose file builds Radicale with its configuration and
 startup script included. No host configuration or users file is required.
 On first startup UID/GID 1000 generates a random password and bcrypt
-authentication file in the persistent radicale_auth volume. Subsequent
-starts reuse them. The existing calendar volume is retained.
+authentication file in the persistent `don_radicale_auth` volume. Subsequent
+starts reuse them. The calendar volume is retained across redeployments. The app waits for the
+Radicale listener’s health check before starting. This creates the server and
+credentials, not a calendar or an account connection; those still need one-time
+setup. A fresh Dokploy deployment gets a different password from the local preview.
 
 Use the Dokploy Radicale container terminal to retrieve the password:
 

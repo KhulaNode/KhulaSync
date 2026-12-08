@@ -52,7 +52,8 @@ priv/static/**/*-????????????????????????????????.*
 # Built embed script from assets.deploy (source is in assets/js/embed.js)
 priv/static/embed.js
 # Legacy theme CSS superseded by tailwind quill/rhythm builds in assets/
-priv/static/css/
+priv/static/css/*
+!priv/static/css/don-brand.css
 priv/cert/
 .elixir_ls/
 .dialyzer/
@@ -166,3 +167,6 @@ uploads/
 # reads it. A committed copy only goes stale and misleads whoever opens it to
 # learn the schema.
 priv/repo/structure.sql
+
+# Local browser review captures
+screenshots/

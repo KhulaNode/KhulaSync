@@ -1,0 +1,28 @@
+# Isolated Don instance. SMTP settings are read from .env.don.local.
+name: don-booking-preview
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.docker
+    image: don-khulasync:local
+    env_file: .env.don.local
+    environment:
+      DEPLOYMENT_TYPE: docker
+    ports:
+      - "127.0.0.1:4010:4000"
+    volumes:
+      - app_data:/app/data
+      - pg_data:/var/lib/postgresql/data
+    depends_on:
+      - radicale
+  radicale:
+    build: ./radicale
+    volumes:
+      - radicale_data:/var/lib/radicale/collections
+      - radicale_auth:/var/lib/radicale/auth
+volumes:
+  app_data:
+  pg_data:
+  radicale_data:
+  radicale_auth:
