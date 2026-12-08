@@ -21,6 +21,7 @@ PHX_HOST=bookings.example.com
 URL_SCHEME=https
 SECRET_KEY_BASE=<unique-random-secret>
 POSTGRES_PASSWORD=<unique-random-password>
+RADICALE_PASSWORD=<separate-random-password>
 DATA_ENCRYPTION_KEY=<unique-base64-key>
 EMAIL_ADAPTER=smtp
 EMAIL_FROM_NAME="The Don Transportation Services"
@@ -80,35 +81,64 @@ follows `BRAND_NAME` until changed in those settings.
 
 ## Radicale
 
-The source-build Compose file builds Radicale with its configuration and
-startup script included. No host configuration or users file is required.
-On first startup UID/GID 1000 generates a random password and bcrypt
-authentication file in the persistent `don_radicale_auth` volume. Subsequent
-starts reuse them. The calendar volume is retained across redeployments. The app waits for the
-Radicale listener’s health check before starting. This creates the server and
-credentials, not a calendar or an account connection; those still need one-time
-setup. A fresh Dokploy deployment gets a different password from the local preview.
+The source-build Compose file builds Radicale with its configuration and startup
+scripts included. Set a nonempty `RADICALE_PASSWORD` in Dokploy's deployment
+`.env`. Both `don-khulasync` and `don-radicale` explicitly receive that same value.
+Compose rejects a missing or empty value; startup also rejects whitespace-only
+values, line breaks, null bytes, and passwords longer than bcrypt's 72-byte limit.
+Generate a distinct value with `openssl rand -base64 48`. No credentials are baked
+into the image or printed in startup/readiness logs.
 
-Use the Dokploy Radicale container terminal to retrieve the password:
+The app waits for authenticated readiness: a CalDAV `PROPFIND` must return HTTP
+207 and identify the `khulasync` principal. A listening port or HTTP 401 is not
+healthy. The image also provides this health check outside the Dokploy stack.
 
-```sh
-cat /var/lib/radicale/auth/password
-```
-
-Configure the CalDAV integration in KhulaSync manually:
+Configure the CalDAV integration in KhulaSync with:
 
 - URL: http://don-radicale:5232/
 - Username: khulasync
-- Password: the generated password above
+- Password: the exact `RADICALE_PASSWORD` from the deployment `.env`
 
-The `radicale` network alias is also retained so existing saved CalDAV URLs
-continue to resolve after the service rename.
+The `radicale` network alias is retained for existing saved CalDAV URLs. Making
+the credential available to the app container does not create a calendar or
+rewrite an existing integration's saved credentials; those remain account setup.
 
-Do not publish Radicale's port or attach a public domain. Keep the password
-private and back up both Radicale volumes securely. Existing collection
-volumes must already be writable by UID 1000; an incorrectly owned existing
-volume cannot be repaired by a non-root startup. Existing manually configured
-credentials are not migrated automatically.
+### Existing auth volumes and password rotation
+
+On every startup, the configured password is authoritative. The script compares
+it with the existing bcrypt record. If it matches, it keeps that hash. If it
+changed, is absent from the users file, or the old hash is malformed, it atomically
+replaces only the `khulasync` record with a bcrypt hash of the configured value.
+Other users and calendar collections/events are preserved. Duplicate `khulasync`
+records cause a clear startup failure rather than an ambiguous login.
+
+The users file has mode 0600. The old plaintext `auth/password` file, if present,
+is removed only after the configured auth record has been safely written or
+verified. It is no longer a source of credentials. No random fallback is generated.
+A missing password fails before either persistent directory is modified.
+
+To rotate: update `RADICALE_PASSWORD` in Dokploy, recreate/redeploy both services,
+and update any saved CalDAV integrations or other clients to the same value.
+The old password stops authenticating once Radicale starts with the new value.
+Changing `.env` alone does not change an already running process. Keep the same
+persistent volumes; never delete calendar volumes to resolve an auth mismatch.
+An auth volume shared by multiple simultaneously running Radicale instances must
+use one coordinated credential; do not run conflicting configurations against it.
+
+Radicale runs as UID 1000. Existing auth and collection volumes must be writable
+by that user; startup fails rather than deleting data or silently repairing
+ownership. Keep Radicale private with no public port/domain, and back up its
+volumes securely.
+
+### Isolated integration tests
+
+Run `python3 -m unittest discover -s radicale/tests -v` from the repository root.
+The suite builds a uniquely tagged Radicale test image and uses disposable,
+uniquely named containers, networks and volumes. Compose tests use a temporary
+`.env`, not the deployment's file. Their app service is an environment probe,
+while CalDAV requests exercise the real Radicale server and bcrypt auth.
+Only those test resources are removed at cleanup. No live services or volumes
+are inspected or modified.
 
 ## Client deployments
 

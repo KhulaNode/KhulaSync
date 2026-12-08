@@ -22,6 +22,7 @@ services:
       - .env
     environment:
       DEPLOYMENT_TYPE: docker
+      RADICALE_PASSWORD: "${RADICALE_PASSWORD:?Set RADICALE_PASSWORD in the deployment .env}"
       # The bundled Radicale service is deliberately on the private network.
       ALLOW_PRIVATE_IPS_FOR_CALENDAR: "${ALLOW_PRIVATE_IPS_FOR_CALENDAR:-true}"
     # Dokploy's proxy reaches this container directly; no public host port.
@@ -39,6 +40,8 @@ services:
       context: ./radicale
       dockerfile: Dockerfile
     image: don-transportation-radicale:local
+    environment:
+      RADICALE_PASSWORD: "${RADICALE_PASSWORD:?Set RADICALE_PASSWORD in the deployment .env}"
     # Preserve existing saved CalDAV URLs using http://radicale:5232/.
     networks:
       default:
@@ -55,8 +58,7 @@ services:
       test:
         - CMD
         - /app/bin/python
-        - -c
-        - "import socket; socket.create_connection(('127.0.0.1', 5232), 3).close()"
+        - /app/khulasync-healthcheck.py
       interval: 10s
       timeout: 5s
       retries: 5

@@ -170,3 +170,6 @@ priv/repo/structure.sql
 
 # Local browser review captures
 screenshots/
+
+# Bytecode from the isolated Radicale Python tests
+radicale/**/__pycache__/

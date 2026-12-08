@@ -15,10 +15,11 @@ This branch (`feat/don-transportation-branding`) derives from KhulaSync commit
 ## Isolated local review
 
 ```bash
-docker compose -f docker-compose.don-local.yml up -d --build
+docker compose --env-file .env.don.local -f docker-compose.don-local.yml up -d --build
 ```
 
-Requires the local, ignored `.env.don.local` file. App: http://localhost:4010.
+Requires the local, ignored `.env.don.local` file, including a nonempty
+`RADICALE_PASSWORD` shared by the app and Radicale. App: http://localhost:4010.
 The preview uses separate database,
 upload and Radicale volumes, with no connection to the existing KhulaSync data.
 SMTP uses the FounderMail settings in `.env.don.local`. No Mailpit service is used.
@@ -84,6 +85,7 @@ deployment configuration for independent, client-specific instances.
    URL_SCHEME=https
    SECRET_KEY_BASE=<generated-secret>
    POSTGRES_PASSWORD=<generated-password>
+   RADICALE_PASSWORD=<separate-generated-password>
    EMAIL_ADAPTER=smtp
    EMAIL_FROM_NAME="The Don Transportation Services"
    EMAIL_FROM_ADDRESS=noreply@example.com
@@ -111,7 +113,8 @@ deployment configuration for independent, client-specific instances.
 5. Deploy and check `/healthcheck`. The first registered account on a fresh database is the administrator.
 
 The included Radicale service is for private CalDAV use. Connect from the app
-using `http://don-radicale:5232/`; do not add a public Dokploy domain or proxy route
+using `http://don-radicale:5232/` with username `khulasync` and the deployment’s
+`RADICALE_PASSWORD`; do not add a public Dokploy domain or proxy route
 for it. Set `PHX_HOST` to the public hostname for this instance. A separate
 client deployment uses its own hostname and branding environment values.
 

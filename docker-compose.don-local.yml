@@ -9,6 +9,7 @@ services:
     env_file: .env.don.local
     environment:
       DEPLOYMENT_TYPE: docker
+      RADICALE_PASSWORD: "${RADICALE_PASSWORD:?Set RADICALE_PASSWORD in .env.don.local and use --env-file .env.don.local}"
     ports:
       - "127.0.0.1:4010:4000"
     volumes:
@@ -18,6 +19,8 @@ services:
       - radicale
   radicale:
     build: ./radicale
+    environment:
+      RADICALE_PASSWORD: "${RADICALE_PASSWORD:?Set RADICALE_PASSWORD in .env.don.local and use --env-file .env.don.local}"
     volumes:
       - radicale_data:/var/lib/radicale/collections
       - radicale_auth:/var/lib/radicale/auth

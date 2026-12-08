@@ -2,3 +2,5 @@
 !Dockerfile
 !config
 !start.py
+!credentials.py
+!healthcheck.py
