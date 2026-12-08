@@ -124,3 +124,15 @@ KhulaSync is derived from Tymeslot and retains its upstream attribution and
 [GNU AGPLv3](../LICENSE). Review the license requirements before distributing
 modified builds or operating them as a network service. See
 [`TRADEMARK.md`](../TRADEMARK.md) for the upstream name and logo policy.
+
+## SMTP attachment size
+
+The Don Docker image generates a 300px email-only PNG from the supplied logo,
+with a build-time size limit of 250 KB. Website images stay full resolution.
+This prevents the stock inline logo from exceeding a 1 MB SMTP attachment limit.
+Uploaded custom email logos use the existing admin image-resizing flow.
+
+If SMTP reports `552 Attachments may total at most 1 MB`, rebuild and redeploy
+this version, then resend verification after the circuit breaker’s five-minute
+recovery window. SMTP login can succeed while message delivery is rejected for
+attachment size; authentication alone does not validate message delivery.

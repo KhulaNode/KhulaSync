@@ -96,6 +96,18 @@ WORKDIR /app
 # Copy the release from build stage
 COPY --from=build --chown=app:app /app/_build/prod/rel/tymeslot ./
 
+# Emails display the stock logo at 150px. Generate a 2x PNG for inline email
+# attachments; the supplied full-resolution website artwork stays untouched.
+# Bound its size so the logo cannot exhaust a 1 MB SMTP attachment allowance.
+RUN set -eu; \
+    for logo in /app/lib/tymeslot-*/priv/static/images/don/logo.png; do \
+      email_logo="${logo%.png}-email.png"; \
+      ffmpeg -nostdin -hide_banner -loglevel error -i "$logo" \
+        -vf "scale=w='min(300,iw)':h=-1" -frames:v 1 -compression_level 9 "$email_logo"; \
+      test "$(wc -c < "$email_logo")" -le 250000; \
+      chmod 0644 "$email_logo"; \
+    done
+
 # Copy start script and the .env reader it sources
 COPY --chown=app:app start-docker.sh /app/start-docker.sh
 COPY --chown=app:app scripts/dotenv-reader.sh /app/dotenv-reader.sh

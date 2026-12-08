@@ -39,6 +39,7 @@ defmodule Tymeslot.Emails.Branding do
   @logo_extension ".png"
 
   @stock_logo_path "priv/static/images/don/logo.png"
+  @email_logo_path "priv/static/images/don/logo-email.png"
 
   # WCAG 2.1 minimum for the button's white text: it renders at
   # `Styles.font_size(:md)` (16px) with `font-weight="700"`, which does not
@@ -215,9 +216,18 @@ defmodule Tymeslot.Emails.Branding do
     end
   end
 
-  @doc "Absolute path to the logo that ships with the release."
+  @doc """
+  Absolute path to the stock email logo. Docker builds generate a compact
+  300px PNG for attachments; source-only development uses the original asset.
+  """
   @spec stock_logo_path() :: String.t()
-  def stock_logo_path, do: Application.app_dir(:tymeslot, @stock_logo_path)
+  def stock_logo_path do
+    email_logo = Application.app_dir(:tymeslot, @email_logo_path)
+
+    if File.regular?(email_logo),
+      do: email_logo,
+      else: Application.app_dir(:tymeslot, @stock_logo_path)
+  end
 
   @doc """
   Stores the file at `source_path` as the instance logo and records the new
