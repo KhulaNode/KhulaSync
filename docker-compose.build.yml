@@ -3,7 +3,7 @@
 # Dokploy's Environment settings populate .env beside this file; env_file
 # forwards those values into the app. Never commit .env or its secrets.
 #
-# In Dokploy Domains, route the booking hostname to service "tymeslot",
+# In Dokploy Domains, route the booking hostname to service "don-khulasync",
 # container port 4000 (or PORT from .env), with HTTPS enabled.
 # Set PHX_HOST to that hostname without https:// or a path.
 # Use URL_SCHEME=https; leave the local-preview URL_PORT=4010 out of production.
@@ -12,7 +12,7 @@
 # Keep the same project and volumes on redeployments to retain Don's data.
 
 services:
-  tymeslot:
+  don-khulasync:
     build:
       context: .
       dockerfile: Dockerfile.docker
@@ -28,17 +28,22 @@ services:
     expose:
       - "${PORT:-4000}"
     depends_on:
-      radicale:
+      don-radicale:
         condition: service_healthy
     volumes:
       - don_app_data:/app/data
       - don_pg_data:/var/lib/postgresql/data
 
-  radicale:
+  don-radicale:
     build:
       context: ./radicale
       dockerfile: Dockerfile
     image: don-transportation-radicale:local
+    # Preserve existing saved CalDAV URLs using http://radicale:5232/.
+    networks:
+      default:
+        aliases:
+          - radicale
     restart: unless-stopped
     # Internal service only: do not add a Dokploy domain for Radicale.
     expose:

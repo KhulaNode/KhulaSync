@@ -76,7 +76,7 @@ deployment configuration for independent, client-specific instances.
 ## Deploy with Dokploy
 
 1. Create an application in Dokploy from this repository and select the branch to deploy.
-2. Use `docker-compose.build.yml` as the Compose file. Configure the `tymeslot` service's public domain to route to container port `4000` with HTTPS enabled.
+2. Use `docker-compose.build.yml` as the Compose file. Configure the `don-khulasync` service's public domain to route to container port `4000` with HTTPS enabled.
 3. Set the required environment variables in the deployment's environment configuration:
 
    ```dotenv
@@ -111,7 +111,7 @@ deployment configuration for independent, client-specific instances.
 5. Deploy and check `/healthcheck`. The first registered account on a fresh database is the administrator.
 
 The included Radicale service is for private CalDAV use. Connect from the app
-using `http://radicale:5232/`; do not add a public Dokploy domain or proxy route
+using `http://don-radicale:5232/`; do not add a public Dokploy domain or proxy route
 for it. Set `PHX_HOST` to the public hostname for this instance. A separate
 client deployment uses its own hostname and branding environment values.
 

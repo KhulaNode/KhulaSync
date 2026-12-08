@@ -8,10 +8,10 @@ domain, product name, logo, colours, email sender and support/legal links.
 
 Create a Dokploy Compose application from the desired KhulaSync repository and
 branch (`feat/don-transportation-branding` for Don). Select `docker-compose.build.yml` as the Compose file and build from
-source. Route the `tymeslot` service to container port `4000` and attach the hostname
+source. Route the `don-khulasync` service to container port `4000` and attach the hostname
 for that instance with HTTPS enabled at the proxy.
 
-Provide these values to the `tymeslot` application container through the
+Provide these values to the `don-khulasync` application container through the
 deployment's environment configuration. The current Compose file forwards a
 project-root `.env` through `env_file`. Enter the values in Dokploy’s Environment
 editor and enable its `.env` file creation option if shown. Keep secrets out of Git:
@@ -97,9 +97,12 @@ cat /var/lib/radicale/auth/password
 
 Configure the CalDAV integration in KhulaSync manually:
 
-- URL: http://radicale:5232/
+- URL: http://don-radicale:5232/
 - Username: khulasync
 - Password: the generated password above
+
+The `radicale` network alias is also retained so existing saved CalDAV URLs
+continue to resolve after the service rename.
 
 Do not publish Radicale's port or attach a public domain. Keep the password
 private and back up both Radicale volumes securely. Existing collection
